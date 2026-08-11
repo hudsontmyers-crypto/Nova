@@ -117,3 +117,91 @@ Returns one of:
 To add a new capability, add an enum value + fields to the `execute_action`
 tool in `src/actions.js`, handle it in `toShortcutResponse`, and add one more
 **Otherwise If** branch to the Shortcut.
+
+---
+
+## Trading research agent
+
+`src/trading/` is a separate feature: an autonomous trading **research and
+decision** CLI. It runs a disciplined research process — market environment,
+candidate discovery, fundamentals, technicals, catalysts, sentiment, a bull
+case, an adversarial bear case, a confidence score, and risk/reward — and
+outputs either a structured trade proposal or `NO TRADE`. It does not place
+orders; there is no broker integration.
+
+**Not investment advice.** This is a research tool, and a disciplined `NO
+TRADE` is treated as a successful outcome, not a failure.
+
+### Architecture
+
+The design mirrors the agent's own **TRADE EXECUTION SEPARATION** rule: the
+LLM never touches money math.
+
+- **Deterministic data + math** (no LLM, unit tested in `test/`):
+  - `dataProviders/stooq.js` — free end-of-day OHLCV history (no API key).
+  - `dataProviders/secEdgar.js` — fundamentals straight from SEC EDGAR's
+    XBRL company-facts API (official filings — no API key, but requires
+    `SEC_USER_AGENT`).
+  - `dataProviders/news.js` — optional recent-news/catalysts via Finnhub
+    (`FINNHUB_API_KEY`); without a key this is simply reported unavailable,
+    never faked.
+  - `indicators.js` — SMA/EMA/RSI/MACD/ATR/Bollinger, volume, support/
+    resistance, trend structure.
+  - `marketEnvironment.js` / `scanner.js` — SPY/QQQ regime facts and a
+    momentum/volume pre-screen of a watchlist before spending an LLM call.
+  - `riskManager.js` — position sizing from your configured account risk,
+    market-hours check, duplicate-position check, daily-loss circuit
+    breaker. This is the layer that has final say on whether a proposal is
+    "execution ready" — the model's output can never bypass it.
+  - `journal.js` — trade journal with MFE/MAE computed from real price
+    history for continuous-learning review.
+- **LLM synthesis** (`researchAgent.js`, `systemPrompt.js`): Claude receives
+  the exact operating prompt for this agent and the real dossier assembled
+  above, and must call a tool to return a decision (`BUY` / `SELL` /
+  `SHORT` / `COVER` / `NO TRADE`), proposed entry/stop/target, a confidence
+  score, and the full structured report — it proposes, the risk layer
+  decides whether it's actionable.
+
+### Setup
+
+In `.env` (see `.env.example`): `ANTHROPIC_API_KEY` (reused from Nova
+above), `ACCOUNT_SIZE`, `MAX_RISK_PCT_PER_TRADE`, `MAX_POSITION_PCT`,
+`MAX_DAILY_LOSS_PCT`, `SEC_USER_AGENT` (required for fundamentals), and
+optionally `FINNHUB_API_KEY` for news.
+
+```bash
+npm install
+npm test   # runs the indicator/risk-manager unit tests
+```
+
+### Usage
+
+```bash
+# Deep-dive a specific ticker
+npm run trade -- analyze AAPL
+
+# Scan a watchlist, rank by momentum/volume, deep-dive the top candidates
+npm run trade -- scan --watchlist AAPL,MSFT,NVDA,AMD --top 3
+
+# Trade journal (continuous learning)
+npm run trade -- journal list
+npm run trade -- journal open 1 --entry-date 2026-08-11 --price 190.50
+npm run trade -- journal close 1 --exit-date 2026-09-01 --price 205 --thesis-correct true
+npm run trade -- journal review
+```
+
+Each cycle prints the full report and saves it to `reports/`. `BUY`/`SHORT`
+decisions are recorded in `data/trade-journal.json` as `proposed`; mark one
+`open` only once you've actually taken the trade, and `close` it to record
+the outcome and let `journal review` surface patterns over many trades.
+
+### Known limitations
+
+- Price data is end-of-day (Stooq), not real-time — every report labels it
+  as such.
+- No live news/web search inside a research cycle unless `FINNHUB_API_KEY`
+  is set; without it, catalyst/sentiment analysis is explicitly flagged as
+  data-limited rather than guessed.
+- `SEC_USER_AGENT` fundamentals only cover US filers with XBRL data (SEC
+  EDGAR) — no forward estimates, analyst ratings, or options data.
+- Market-hours check has no holiday calendar.
