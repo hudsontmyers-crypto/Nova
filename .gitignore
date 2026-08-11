@@ -1,3 +1,8 @@
 node_modules/
 .env
 *.log
+
+# Trading agent: live journal/report data is user-specific runtime output,
+# not source.
+data/trade-journal.json
+reports/*.md
