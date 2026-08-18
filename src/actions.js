@@ -1,7 +1,7 @@
 // The single tool Claude uses to tell Nova what to do. Keeping this to exactly
-// the four capabilities Nova supports (plus a clarify fallback) instead of a
+// the capabilities Nova supports (plus a clarify fallback) instead of a
 // generic "do anything" action, so every possible model output maps to
-// something the Shortcut actually knows how to execute.
+// something Nova or the Shortcut actually knows how to execute.
 export const EXECUTE_ACTION_TOOL = {
   name: "execute_action",
   description:
@@ -11,10 +11,22 @@ export const EXECUTE_ACTION_TOOL = {
     properties: {
       action: {
         type: "string",
-        enum: ["web_search", "play_music", "shop_amazon", "send_text", "clarify"],
+        enum: [
+          "web_search",
+          "play_music",
+          "shop_amazon",
+          "send_text",
+          "create_doc",
+          "create_slides",
+          "send_email",
+          "check_email",
+          "clarify",
+        ],
         description:
           "web_search: look something up on the web. play_music: play a song/artist/playlist. " +
-          "shop_amazon: search for a product to buy on Amazon. send_text: send a message to a contact. " +
+          "shop_amazon: search for a product to buy on Amazon. send_text: send an iMessage/SMS to a contact. " +
+          "create_doc: create a Google Doc. create_slides: create a Google Slides presentation. " +
+          "send_email: send an email. check_email: summarize recent unread email. " +
           "clarify: the request was too ambiguous to act on (e.g. no message content, no clear query).",
       },
       query: {
@@ -34,6 +46,35 @@ export const EXECUTE_ACTION_TOOL = {
         type: "string",
         description: "For send_text: the message body to send.",
       },
+      doc_title: {
+        type: "string",
+        description: "For create_doc: the document's title.",
+      },
+      doc_content: {
+        type: "string",
+        description: "For create_doc: the body text to write into the new document.",
+      },
+      slides_title: {
+        type: "string",
+        description: "For create_slides: the presentation's title.",
+      },
+      slides_content: {
+        type: "array",
+        items: { type: "string" },
+        description: "For create_slides: one string per slide, used as that slide's body text.",
+      },
+      email_to: {
+        type: "string",
+        description: "For send_email: the recipient's name (looked up in contacts) or a literal email address.",
+      },
+      email_subject: {
+        type: "string",
+        description: "For send_email: the email subject line.",
+      },
+      email_body: {
+        type: "string",
+        description: "For send_email: the email body text.",
+      },
       clarify_question: {
         type: "string",
         description: "For clarify: a short spoken question asking the user what they meant.",
@@ -52,8 +93,10 @@ export const EXECUTE_ACTION_TOOL = {
 export const SYSTEM_PROMPT = `You are Nova, a voice assistant that turns one spoken sentence from the user's iPad into a single action.
 You must always call the execute_action tool exactly once. Never respond with plain text.
 Be decisive: pick the single best-matching action rather than asking to clarify, unless the request
-truly can't be carried out as given (e.g. "text someone" with no name, or "send a text" with no message content).
-Keep 'query' terms short and search-engine-friendly (strip filler words like "hey nova", "can you", "please").`;
+truly can't be carried out as given (e.g. "text someone" with no name, "send a text" with no message content,
+"email someone" with no name/subject/body, or "make a doc/slides about X" with no content to put in it).
+Keep 'query' terms short and search-engine-friendly (strip filler words like "hey nova", "can you", "please").
+For create_slides, break the content into a handful of short, focused slides rather than one giant slide.`;
 
 // Maps the model's tool-use output into the flat JSON contract the iOS
 // Shortcut consumes. The Shortcut only needs to branch on `type`.
