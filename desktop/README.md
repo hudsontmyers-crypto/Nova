@@ -80,6 +80,13 @@ Edit `.env`:
 - `PICOVOICE_KEYWORD_PATH` — full path to the `.ppn` file from step 2.
 - `WHISPER_MODEL_PATH` — full path to `ggml-base.en.bin` from step 1.
 - `WHISPER_CLI` — leave as `whisper-cli` if it's on your PATH.
+- `ELEVENLABS_API_KEY` / `ELEVENLABS_VOICE_ID` — optional. Set both to have
+  Nova speak with a real ElevenLabs voice instead of macOS's built-in `say`.
+  Get the key from your ElevenLabs account, and a voice ID from the
+  "Voices" tab there (or just use `21m00Tcm4TlvDq8ikWAM`, their default
+  "Rachel" voice, to get started). Leave both blank to keep using `say` —
+  it's a no-setup fallback and this app silently falls back to it anyway if
+  an ElevenLabs request ever fails.
 
 ### 4. Run it
 
