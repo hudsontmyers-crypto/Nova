@@ -9,7 +9,16 @@ const path = require("node:path");
 
 const execFileAsync = promisify(execFile);
 
-const { ELEVENLABS_API_KEY, ELEVENLABS_VOICE_ID, ELEVENLABS_MODEL_ID = "eleven_turbo_v2_5" } = process.env;
+const { readConfig } = require("./config");
+
+function elevenLabsSettings() {
+  const config = readConfig();
+  return {
+    apiKey: config.elevenLabsApiKey || process.env.ELEVENLABS_API_KEY || "",
+    voiceId: config.elevenLabsVoiceId || process.env.ELEVENLABS_VOICE_ID || "",
+    modelId: config.elevenLabsModelId || process.env.ELEVENLABS_MODEL_ID || "eleven_turbo_v2_5",
+  };
+}
 
 function escapeAppleScriptString(str) {
   return String(str).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
@@ -19,17 +28,17 @@ async function runAppleScript(script) {
   await execFileAsync("osascript", ["-e", script]);
 }
 
-async function speakWithElevenLabs(text) {
-  const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${ELEVENLABS_VOICE_ID}`, {
+async function speakWithElevenLabs(text, { apiKey, voiceId, modelId }) {
+  const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
     method: "POST",
     headers: {
-      "xi-api-key": ELEVENLABS_API_KEY,
+      "xi-api-key": apiKey,
       "Content-Type": "application/json",
       Accept: "audio/mpeg",
     },
     body: JSON.stringify({
       text,
-      model_id: ELEVENLABS_MODEL_ID,
+      model_id: modelId,
       voice_settings: { stability: 0.5, similarity_boost: 0.75 },
     }),
   });
@@ -51,9 +60,10 @@ async function speakWithElevenLabs(text) {
 async function speak(text) {
   if (!text) return;
 
-  if (ELEVENLABS_API_KEY && ELEVENLABS_VOICE_ID) {
+  const { apiKey, voiceId, modelId } = elevenLabsSettings();
+  if (apiKey && voiceId) {
     try {
-      await speakWithElevenLabs(text);
+      await speakWithElevenLabs(text, { apiKey, voiceId, modelId });
       return;
     } catch (err) {
       console.error("ElevenLabs TTS failed, falling back to `say`:", err);

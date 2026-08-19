@@ -1,14 +1,14 @@
 require("dotenv/config");
-const { app, Tray, Menu, nativeImage, BrowserWindow, screen } = require("electron");
+const { app, Tray, Menu, nativeImage, BrowserWindow, screen, ipcMain } = require("electron");
 const path = require("node:path");
 const { runAssistant } = require("./assistant");
+const { readConfig, writeConfig } = require("./config");
 
-// A blank 1x1 pixel — swap in a real icon at desktop/tray-icon.png later if you want one.
-const BLANK_PIXEL_PNG =
-  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+const DEFAULT_ELEVENLABS_VOICE_ID = "21m00Tcm4TlvDq8ikWAM"; // ElevenLabs' built-in "Rachel"
 
 let tray;
 let avatarWindow;
+let settingsWindow;
 
 function createAvatarWindow() {
   const { width } = screen.getPrimaryDisplay().workAreaSize;
@@ -44,12 +44,78 @@ function setAvatarState(state) {
   avatarWindow.webContents.send("assistant-state", state);
 }
 
+// The dropdown panel that appears under the tray icon when you click it —
+// where the ElevenLabs key gets pasted in, instead of hand-editing .env.
+function createSettingsWindow() {
+  settingsWindow = new BrowserWindow({
+    width: 300,
+    height: 230,
+    show: false,
+    frame: false,
+    resizable: false,
+    alwaysOnTop: true,
+    skipTaskbar: true,
+    webPreferences: {
+      preload: path.join(__dirname, "settings-preload.js"),
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+  });
+  settingsWindow.loadFile(path.join(__dirname, "settings.html"));
+  settingsWindow.on("blur", () => settingsWindow.hide());
+}
+
+function toggleSettingsWindow() {
+  if (!settingsWindow || !tray) return;
+
+  if (settingsWindow.isVisible()) {
+    settingsWindow.hide();
+    return;
+  }
+
+  const trayBounds = tray.getBounds();
+  const winBounds = settingsWindow.getBounds();
+  const x = Math.round(trayBounds.x + trayBounds.width / 2 - winBounds.width / 2);
+  const y = Math.round(trayBounds.y + trayBounds.height + 4);
+  settingsWindow.setPosition(x, y, false);
+  settingsWindow.show();
+  settingsWindow.focus();
+}
+
+function registerSettingsIpc() {
+  ipcMain.handle("settings:get", () => {
+    const config = readConfig();
+    return {
+      elevenLabsApiKey: config.elevenLabsApiKey || "",
+      elevenLabsVoiceId: config.elevenLabsVoiceId || DEFAULT_ELEVENLABS_VOICE_ID,
+    };
+  });
+
+  ipcMain.handle("settings:save", (_event, data) => {
+    writeConfig({
+      elevenLabsApiKey: (data.elevenLabsApiKey || "").trim(),
+      elevenLabsVoiceId: (data.elevenLabsVoiceId || "").trim() || DEFAULT_ELEVENLABS_VOICE_ID,
+    });
+    return true;
+  });
+}
+
 app.whenReady().then(() => {
   app.dock?.hide();
 
-  tray = new Tray(nativeImage.createFromDataURL(`data:image/png;base64,${BLANK_PIXEL_PNG}`));
-  tray.setToolTip('Nova — say "Hey Claude"');
-  tray.setContextMenu(Menu.buildFromTemplate([{ label: "Quit Nova", click: () => app.quit() }]));
+  const iconPath = path.join(__dirname, "trayTemplate.png");
+  const icon = nativeImage.createFromPath(iconPath);
+  icon.setTemplateImage(true); // macOS then auto-adapts it to light/dark menu bars
+  tray = new Tray(icon);
+  tray.setToolTip('Nova — click for settings, say "Hey Claude" to talk');
+
+  createSettingsWindow();
+  registerSettingsIpc();
+
+  tray.on("click", toggleSettingsWindow);
+  tray.on("right-click", () => {
+    tray.popUpContextMenu(Menu.buildFromTemplate([{ label: "Quit Nova", click: () => app.quit() }]));
+  });
 
   createAvatarWindow();
 

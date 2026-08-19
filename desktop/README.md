@@ -80,13 +80,9 @@ Edit `.env`:
 - `PICOVOICE_KEYWORD_PATH` — full path to the `.ppn` file from step 2.
 - `WHISPER_MODEL_PATH` — full path to `ggml-base.en.bin` from step 1.
 - `WHISPER_CLI` — leave as `whisper-cli` if it's on your PATH.
-- `ELEVENLABS_API_KEY` / `ELEVENLABS_VOICE_ID` — optional. Set both to have
-  Nova speak with a real ElevenLabs voice instead of macOS's built-in `say`.
-  Get the key from your ElevenLabs account, and a voice ID from the
-  "Voices" tab there (or just use `21m00Tcm4TlvDq8ikWAM`, their default
-  "Rachel" voice, to get started). Leave both blank to keep using `say` —
-  it's a no-setup fallback and this app silently falls back to it anyway if
-  an ElevenLabs request ever fails.
+
+(Skip the `ELEVENLABS_*` lines in `.env.example` entirely — that's set up
+through the app's UI instead, see below.)
 
 ### 4. Run it
 
@@ -100,8 +96,19 @@ and Messages the first time each is used — allow those too (System Settings
 → Privacy & Security → Microphone / Automation if you need to fix a denial).
 
 Say "Hey Claude, ..." — the orb should appear in the top-right of your
-screen. Quit anytime from the menu-bar icon (it's currently a blank/invisible
-icon — click roughly where a tray icon would be, near the clock).
+screen.
+
+### 5. (Optional) Set up an ElevenLabs voice
+
+A small dot icon appears in your menu bar, top-right of the screen. Click it
+— a settings panel drops down. Paste your ElevenLabs API key in, optionally
+change the voice ID (defaults to ElevenLabs' "Rachel" voice), hit **Save**.
+That's it — no restart needed, the very next thing Nova says uses that
+voice. Leave it empty and Nova just uses macOS's built-in `say`, which needs
+no setup at all; it's also the automatic fallback if an ElevenLabs request
+ever fails.
+
+Right-click the same icon to quit the app.
 
 ## Known rough edges (v1)
 
