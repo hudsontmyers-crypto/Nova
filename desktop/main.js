@@ -119,9 +119,11 @@ app.whenReady().then(() => {
 
   createAvatarWindow();
 
+  // If wake-word/whisper isn't configured yet (or crashes), keep the tray
+  // icon and settings panel alive regardless — they don't depend on it.
   runAssistant({ onStateChange: setAvatarState }).catch((err) => {
-    console.error("Assistant loop crashed:", err);
-    app.quit();
+    console.error("Assistant loop failed to start (tray/settings still work):", err.message);
+    tray.setToolTip(`Nova — assistant not running: ${err.message}`);
   });
 });
 
