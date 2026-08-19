@@ -1,3 +1,6 @@
 node_modules/
 .env
 *.log
+# OAuth tokens, generated decks, your address book — all local, never committed.
+.nova/
+contacts.json

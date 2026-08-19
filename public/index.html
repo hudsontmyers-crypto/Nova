@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nova</title>
+<link rel="stylesheet" href="/overlay.css">
+</head>
+<body data-corner="bottom-right" data-state="idle">
+
+<div id="stage">
+  <!-- The panel Claude speaks through -->
+  <section id="panel" aria-live="polite">
+    <header id="panel-head">
+      <span id="status-dot"></span>
+      <span id="status-text">Listening for “hey Claude”</span>
+      <button id="settings-btn" title="Settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6c.62-.26 1.02-.86 1-1.51V3a2 2 0 1 1 4 0v.09c-.02.65.38 1.25 1 1.51.6.24 1.3.11 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.26.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.65 0-1.25.4-1.51 1z"/>
+        </svg>
+      </button>
+    </header>
+
+    <div id="transcript"></div>
+
+    <div id="chips"></div>
+
+    <form id="type-form" autocomplete="off">
+      <input id="type-input" type="text" placeholder="…or just type it" aria-label="Type a request">
+      <button id="mic-btn" type="button" title="Talk to Claude" aria-label="Talk to Claude">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <rect x="9" y="2" width="6" height="11" rx="3"/>
+          <path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>
+        </svg>
+      </button>
+    </form>
+  </section>
+
+  <!-- The little guy -->
+  <button id="claude" aria-label="Wake Claude">
+    <div id="halo"></div>
+    <svg id="figure" viewBox="-60 -60 120 120" aria-hidden="true">
+      <defs>
+        <radialGradient id="bodyFill" cx="35%" cy="28%" r="78%">
+          <stop offset="0%" stop-color="#f2a17c"/>
+          <stop offset="100%" stop-color="#d4703f"/>
+        </radialGradient>
+      </defs>
+      <g id="rays"></g>
+      <circle id="body" r="21"/>
+      <g id="face">
+        <g class="eye left">
+          <ellipse rx="3.4" ry="4.4" cx="-7.5" cy="-2"/>
+          <circle class="glint" r="1.1" cx="-6.4" cy="-3.6"/>
+        </g>
+        <g class="eye right">
+          <ellipse rx="3.4" ry="4.4" cx="7.5" cy="-2"/>
+          <circle class="glint" r="1.1" cx="8.6" cy="-3.6"/>
+        </g>
+        <path id="mouth" d="M -6 7 Q 0 12 6 7" fill="none" stroke-width="2.6" stroke-linecap="round"/>
+      </g>
+      <g id="wave-arm"><path d="M 22 6 q 13 -1 18 -13" fill="none" stroke-width="4.5" stroke-linecap="round"/></g>
+    </svg>
+    <div id="levels"><i></i><i></i><i></i><i></i><i></i></div>
+  </button>
+</div>
+
+<!-- Settings drawer -->
+<section id="settings" hidden>
+  <header>
+    <h2>Nova</h2>
+    <button id="settings-close" aria-label="Close settings">&times;</button>
+  </header>
+
+  <div class="setting">
+    <label>Corner</label>
+    <div class="segmented" id="corner-choice">
+      <button data-corner="bottom-left">Bottom left</button>
+      <button data-corner="bottom-right">Bottom right</button>
+    </div>
+  </div>
+
+  <div class="setting">
+    <label>Voice</label>
+    <div class="segmented" id="voice-choice">
+      <button data-voice="on">Speaks out loud</button>
+      <button data-voice="off">Silent</button>
+    </div>
+  </div>
+
+  <div class="setting">
+    <label>Wake word</label>
+    <p class="hint">Say <b id="wake-hint">hey Claude</b> any time this window is open. Click the figure to talk without saying it.</p>
+  </div>
+
+  <div class="setting">
+    <label>Connections</label>
+    <ul id="connections"></ul>
+    <p class="hint">Without these, Nova still works — it opens Gmail or Spotify with everything filled in instead of doing it silently.</p>
+  </div>
+
+  <div class="setting">
+    <label>Conversation</label>
+    <button id="reset-btn" class="ghost">Forget what we've talked about</button>
+  </div>
+</section>
+
+<script src="/overlay.js"></script>
+</body>
+</html>

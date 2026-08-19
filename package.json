@@ -1,12 +1,13 @@
 {
   "name": "nova",
   "version": "1.0.0",
-  "description": "Nova voice superagent backend — turns spoken requests from an iOS Shortcut into actions (web search, play music, shop Amazon, send a text).",
+  "description": "Nova — a \"hey Claude\" voice agent: a Claude figure pops up in the corner of your screen, listens, and gets things done (slides, email, texts, Spotify, shopping, search).",
   "type": "module",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
-    "dev": "node --watch src/server.js"
+    "dev": "node --watch src/server.js",
+    "desktop": "node scripts/desktop.mjs"
   },
   "engines": {
     "node": ">=18"
@@ -14,7 +15,8 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^0.32.1",
     "dotenv": "^16.4.5",
-    "express": "^4.21.1"
+    "express": "^4.21.1",
+    "pptxgenjs": "^4.0.1"
   },
   "license": "MIT"
 }

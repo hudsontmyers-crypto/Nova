@@ -1,0 +1,12 @@
+[
+  {
+    "name": "Mom",
+    "email": "mom@example.com",
+    "phone": "+15551234567"
+  },
+  {
+    "name": "Ms. Rivera",
+    "aka": ["my teacher", "Rivera"],
+    "email": "srivera@school.example.org"
+  }
+]
