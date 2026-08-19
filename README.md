@@ -58,11 +58,17 @@ The setup script asks which one you want. Any of them works:
 | --- | --- | --- | --- |
 | **Google Gemini** | Free tier | A free key from [aistudio.google.com](https://aistudio.google.com/apikey) | Easiest, and the smartest of the free options |
 | **Groq** | Free tier | A free key from [console.groq.com](https://console.groq.com/keys) | Very fast replies |
-| **Ollama** | Free forever | [Install Ollama](https://ollama.com), then `ollama pull llama3.1:8b` | Total privacy — nothing leaves your computer, works offline |
+| **Ollama** | Free forever | [Install Ollama](https://ollama.com), then `ollama pull` the model setup names | Total privacy, no account or signup at all, works offline |
 
 Free tiers have rate limits (a few requests a minute). If you hit one, Nova
 tells you to wait a moment. Ollama has no limits at all, but replies are only as
 fast as your computer and smaller models are less sharp.
+
+**Note on accounts:** Gemini and Groq both require you to be 18+ to sign up for
+an API key. Ollama has no account and no signup — you download it and it runs,
+so it's the option to use if you can't (or would rather not) register for a
+cloud service. Setup asks how much memory your computer has and picks a model
+that fits: `llama3.1:8b` for 16 GB or more, `llama3.2:3b` for 8 GB.
 
 You can switch any time by editing `.env` — set `NOVA_PROVIDER` to `gemini`,
 `groq`, or `ollama`.
@@ -147,11 +153,11 @@ for, falling back to Ollama.
 | What you see | What to do |
 | --- | --- |
 | "No model configured" | Add a key to `.env`, or set `NOVA_PROVIDER=ollama` |
-| "Ollama isn't running" | Run `ollama serve`, and `ollama pull llama3.1:8b` once |
+| "Ollama isn't running" | Start the Ollama app, and run `ollama pull <model>` once (the status pill names the model) |
 | "Email not set up" | Add `SMTP_USER` and `SMTP_PASS` to `.env` |
 | "SMTP login failed" | You almost certainly used your normal password — you need an app password |
 | "rate limit hit" | Free-tier limit. Wait a minute, or switch providers |
-| Model ignores the email request | Small local models are worse at tool use. Try `llama3.1:8b` or larger, or use Gemini |
+| Model ignores the email request | Small local models are worse at tool use. Say it plainly ("email alex@example.com about X"), or move up to `llama3.1:8b` |
 
 ## Project layout
 

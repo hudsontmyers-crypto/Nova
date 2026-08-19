@@ -55,8 +55,23 @@ async function main() {
   const env = {};
   if (choice === "3") {
     env.NOVA_PROVIDER = "ollama";
-    line("\n  Install Ollama from https://ollama.com, then run this once in a terminal:");
-    line("    ollama pull llama3.1:8b\n");
+
+    // Local models are limited by the computer's memory, not by a plan, so the
+    // right model depends on the machine. Asking about RAM is something the
+    // user can actually answer; model names aren't.
+    line("\n  Models run in your computer's memory, so the right one depends on your PC.");
+    line("  (Windows: Settings > System > About. Mac: Apple menu > About This Mac.)\n");
+    line("     1. 16 GB of memory or more  — smarter answers, a 4.7 GB download");
+    line("     2. 8 GB                     — lighter and faster, a 2 GB download");
+    line("     3. Not sure                 — I'll pick the safe one");
+    const memory = (await question("\n  Pick 1, 2 or 3 [3]: ")).trim() || "3";
+    const model = memory === "1" ? "llama3.1:8b" : "llama3.2:3b";
+    env.NOVA_MODEL = model;
+
+    line("\n  Two things to do, once each:");
+    line("    1. Install Ollama from https://ollama.com");
+    line(`    2. In a terminal, run:  ollama pull ${model}`);
+    line("\n  Leave Ollama running in the background, and Nova will find it.\n");
   } else if (choice === "2") {
     env.NOVA_PROVIDER = "groq";
     env.GROQ_API_KEY = (await question("  Paste your Groq API key: ")).trim();
