@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nova</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#9733;</text></svg>"
+    />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">✦</span>
+        <span>Nova</span>
+      </div>
+      <div class="status" id="status">
+        <span class="pill pill-muted">checking…</span>
+      </div>
+      <button class="ghost" id="reset" type="button">New chat</button>
+    </header>
+
+    <main id="thread" class="thread">
+      <div class="welcome">
+        <h1>Ask Nova anything.</h1>
+        <p>
+          It answers questions, looks things up on the web, and writes emails for you — you approve
+          each one before it sends.
+        </p>
+        <div class="suggestions">
+          <button type="button" class="suggestion">Explain how compound interest works</button>
+          <button type="button" class="suggestion">
+            Email alex@example.com saying I'll be 10 minutes late
+          </button>
+          <button type="button" class="suggestion">What's the weather forecast for tomorrow?</button>
+        </div>
+      </div>
+    </main>
+
+    <form class="composer" id="composer">
+      <textarea
+        id="input"
+        rows="1"
+        placeholder="Ask a question, or say &quot;email alex@example.com about Friday&quot;…"
+        autofocus
+      ></textarea>
+      <button type="submit" id="send" aria-label="Send">↑</button>
+    </form>
+
+    <script src="./app.js" type="module"></script>
+  </body>
+</html>

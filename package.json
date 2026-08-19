@@ -1,12 +1,14 @@
 {
   "name": "nova",
   "version": "1.0.0",
-  "description": "Nova voice superagent backend — turns spoken requests from an iOS Shortcut into actions (web search, play music, shop Amazon, send a text).",
+  "description": "Nova — a personal AI assistant you run on your own computer. Answers questions, searches the web, and writes emails you approve before they send. Includes the original iOS Shortcut voice backend.",
   "type": "module",
-  "main": "src/server.js",
+  "main": "desk/server.js",
   "scripts": {
-    "start": "node src/server.js",
-    "dev": "node --watch src/server.js"
+    "dev": "node --watch desk/server.js",
+    "setup": "node desk/setup.js",
+    "start": "node desk/server.js",
+    "voice-backend": "node src/server.js"
   },
   "engines": {
     "node": ">=18"
@@ -14,7 +16,8 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^0.32.1",
     "dotenv": "^16.4.5",
-    "express": "^4.21.1"
+    "express": "^4.21.1",
+    "nodemailer": "^6.9.16"
   },
   "license": "MIT"
 }
