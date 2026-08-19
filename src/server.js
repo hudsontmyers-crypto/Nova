@@ -2,6 +2,7 @@ import "dotenv/config";
 import express from "express";
 import Anthropic from "@anthropic-ai/sdk";
 import { EXECUTE_ACTION_TOOL, SYSTEM_PROMPT, toShortcutResponse } from "./actions.js";
+import { SERVER_ACTIONS, runServerAction } from "./googleActions.js";
 
 const { ANTHROPIC_API_KEY, NOVA_API_KEY, PORT = 3000 } = process.env;
 
@@ -48,6 +49,10 @@ app.post("/api/command", requireNovaKey, async (req, res) => {
     const toolUse = completion.content.find((block) => block.type === "tool_use");
     if (!toolUse) {
       return res.status(502).json({ error: "model did not return an action" });
+    }
+
+    if (SERVER_ACTIONS.has(toolUse.input.action)) {
+      return res.json(await runServerAction(toolUse.input));
     }
 
     res.json(toShortcutResponse(toolUse.input));
