@@ -148,6 +148,13 @@ Returns one of:
 { "type": "clarify",    "speak": "..." }
 ```
 
+## 4. "Hey Claude" on your Mac (optional)
+
+Want the same thing on your computer instead of (or alongside) your iPad? See
+[`desktop/README.md`](desktop/README.md) — a menu-bar app that listens for
+"Hey Claude", shows a little orb while it listens, and talks to this same
+backend.
+
 ## Extending Nova
 
 Two kinds of capability:
