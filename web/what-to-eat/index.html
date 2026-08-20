@@ -1,0 +1,571 @@
+<title>What Should I Eat</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap">
+
+<style>
+:root {
+  --paper:      #F1F3EC;
+  --surface:    #FFFFFF;
+  --surface-2:  #E7EBE1;
+  --ink:        #16241D;
+  --ink-soft:   #5A6A61;
+  --ink-faint:  #8D9A92;
+  --line:       #D3DACF;
+  --line-hard:  #16241D;
+  --turmeric:   #C9840A;
+  --turmeric-b: #E9A013;
+  --herb:       #2E6B4F;
+  --berry:      #B23A48;
+  --shadow:     0 1px 0 rgba(22,36,29,.06), 0 12px 32px -20px rgba(22,36,29,.5);
+
+  --step: clamp(1rem, 0.6rem + 1.4vw, 1.25rem);
+  --f-display: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+  --f-body: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --f-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper:      #101714;
+    --surface:    #18211C;
+    --surface-2:  #212B25;
+    --ink:        #E7EDE5;
+    --ink-soft:   #A2B0A7;
+    --ink-faint:  #78857D;
+    --line:       #2C3831;
+    --line-hard:  #E7EDE5;
+    --turmeric:   #F2B233;
+    --turmeric-b: #F2B233;
+    --herb:       #6FB18A;
+    --berry:      #E0798A;
+    --shadow:     0 1px 0 rgba(0,0,0,.3), 0 14px 34px -22px rgba(0,0,0,.9);
+  }
+}
+:root[data-theme="dark"] {
+  --paper:      #101714;
+  --surface:    #18211C;
+  --surface-2:  #212B25;
+  --ink:        #E7EDE5;
+  --ink-soft:   #A2B0A7;
+  --ink-faint:  #78857D;
+  --line:       #2C3831;
+  --line-hard:  #E7EDE5;
+  --turmeric:   #F2B233;
+  --turmeric-b: #F2B233;
+  --herb:       #6FB18A;
+  --berry:      #E0798A;
+  --shadow:     0 1px 0 rgba(0,0,0,.3), 0 14px 34px -22px rgba(0,0,0,.9);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: var(--step);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 22px 20px 40px;
+}
+
+/* ---------- rail ---------- */
+.rail { display: flex; flex-direction: column; gap: 10px; }
+.rail-top {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  font-family: var(--f-mono); font-size: .74rem; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.rail-top b { color: var(--ink); font-weight: 500; }
+.ticks { display: flex; gap: 5px; }
+.tick {
+  height: 4px; flex: 1; border-radius: 2px; background: var(--line);
+  transition: background .35s ease, transform .35s ease;
+}
+.tick.done { background: var(--herb); }
+.tick.now  { background: var(--turmeric-b); transform: scaleY(1.75); }
+
+/* ---------- stage ---------- */
+.stage { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.screen { display: flex; flex-direction: column; gap: 22px; animation: rise .34s cubic-bezier(.2,.7,.3,1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+.eyebrow {
+  font-family: var(--f-mono); font-size: .74rem; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--turmeric);
+}
+h1 {
+  font-family: var(--f-display); font-weight: 800;
+  font-size: clamp(2rem, 1.2rem + 3.6vw, 3.1rem);
+  line-height: 1.02; letter-spacing: -.025em; margin: 0; text-wrap: balance;
+}
+h2 {
+  font-family: var(--f-display); font-weight: 600;
+  font-size: clamp(1.45rem, 1.1rem + 1.8vw, 2rem);
+  line-height: 1.1; letter-spacing: -.02em; margin: 0; text-wrap: balance;
+}
+.sub { margin: 0; color: var(--ink-soft); max-width: 46ch; }
+
+/* ---------- options ---------- */
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opt {
+  display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
+  padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--surface); color: inherit; font: inherit; cursor: pointer;
+  transition: border-color .16s ease, transform .16s ease, background .16s ease;
+}
+.opt:hover { border-color: var(--ink-faint); transform: translateX(3px); }
+.opt:focus-visible { outline: 2px solid var(--turmeric-b); outline-offset: 3px; }
+.opt[aria-pressed="true"] { border-color: var(--herb); background: var(--surface-2); }
+.opt .key {
+  font-family: var(--f-mono); font-size: .78rem; color: var(--ink-faint);
+  border: 1px solid var(--line); border-radius: 6px; padding: 2px 7px; flex: none;
+}
+.opt[aria-pressed="true"] .key { color: var(--herb); border-color: var(--herb); }
+.opt .lbl { font-weight: 600; letter-spacing: -.01em; }
+.opt .dsc { display: block; font-size: .82rem; color: var(--ink-soft); font-weight: 400; letter-spacing: 0; }
+
+/* ---------- buttons ---------- */
+.row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.btn {
+  font: inherit; font-weight: 600; cursor: pointer; border-radius: 10px;
+  padding: 12px 20px; border: 1px solid var(--line-hard);
+  background: var(--line-hard); color: var(--paper);
+  transition: opacity .16s ease, transform .16s ease;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn:focus-visible { outline: 2px solid var(--turmeric-b); outline-offset: 3px; }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn.link {
+  background: none; border: none; padding: 6px 2px; color: var(--ink-soft);
+  font-family: var(--f-mono); font-size: .8rem; font-weight: 400; letter-spacing: .04em;
+}
+.btn.link:hover { color: var(--ink); }
+
+/* ---------- ticket ---------- */
+.ticket {
+  background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--turmeric-b);
+  border-radius: 4px 4px 12px 12px; padding: 22px 20px 20px; box-shadow: var(--shadow);
+  display: flex; flex-direction: column; gap: 14px;
+  animation: land .4s cubic-bezier(.16,.9,.3,1) both;
+}
+@keyframes land { from { opacity: 0; transform: scale(.965) translateY(8px); } to { opacity: 1; transform: none; } }
+.ticket .dish { font-family: var(--f-display); font-weight: 800; font-size: clamp(1.9rem, 1.2rem + 3.2vw, 2.8rem); line-height: 1.03; letter-spacing: -.03em; }
+.ticket .blurb { color: var(--ink-soft); margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  font-family: var(--f-mono); font-size: .74rem; letter-spacing: .04em;
+  border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px;
+  color: var(--ink-soft); font-variant-numeric: tabular-nums;
+}
+.chip.hot { color: var(--turmeric); border-color: var(--turmeric); }
+.chip.veg { color: var(--herb); border-color: var(--herb); }
+.how {
+  display: flex; gap: 10px; padding-top: 14px; border-top: 1px dashed var(--line);
+  font-size: .92rem; color: var(--ink-soft);
+}
+.how .tag {
+  font-family: var(--f-mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--ink-faint); flex: none; padding-top: 3px;
+}
+
+/* ---------- runners up ---------- */
+.alts { display: flex; flex-direction: column; gap: 8px; }
+.alt-hd { font-family: var(--f-mono); font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-faint); }
+.alt {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%;
+  padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px;
+  background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer;
+  transition: border-color .16s ease, background .16s ease;
+}
+.alt:hover { border-color: var(--ink-faint); background: var(--surface); }
+.alt:focus-visible { outline: 2px solid var(--turmeric-b); outline-offset: 3px; }
+.alt .an { font-weight: 600; letter-spacing: -.01em; }
+.alt .am { font-family: var(--f-mono); font-size: .76rem; color: var(--ink-faint); flex: none; font-variant-numeric: tabular-nums; }
+
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; }
+.hint { font-family: var(--f-mono); font-size: .72rem; color: var(--ink-faint); letter-spacing: .04em; }
+@media (max-width: 520px) { .hint { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  .opt:hover, .btn:hover { transform: none; }
+}
+</style>
+
+<div class="app">
+  <header class="rail">
+    <div class="rail-top">
+      <span>What Should I Eat</span>
+      <span id="stepLabel"><b>Start</b></span>
+    </div>
+    <div class="ticks" id="ticks" aria-hidden="true"></div>
+  </header>
+
+  <main class="stage" id="stage" aria-live="polite"></main>
+
+  <footer class="foot">
+    <button class="btn link" id="backBtn" hidden>&larr; Back</button>
+    <span class="hint" id="hint"></span>
+  </footer>
+</div>
+
+<script>
+// Diet flags: v = vegetarian-friendly, vg = vegan-friendly,
+// da = has dairy, gl = has gluten, sf = has seafood, pk = has pork.
+const D = (v, vg, da, gl, sf, pk) => ({ v, vg, da, gl, sf, pk });
+
+// m: c = cook it, o = order in, t = eat out (table), q = grab it fast
+// hu: s = snacky, n = normal, b = starving   |   t = minutes until you're eating
+const DISHES = [
+  { n: "Grilled cheese & tomato soup", b: "The undefeated bad-day meal.", h: "Butter the outside of the bread, low heat, be patient. Soup from a carton is allowed.", m: "c", hu: "sn", t: 12, mo: "comfort", c: 1, d: D(1,0,1,1,0,0) },
+  { n: "Scrambled eggs on toast", b: "Breakfast has no rules about time of day.", h: "Low heat, pull them off while they still look slightly underdone.", m: "cq", hu: "sn", t: 8, mo: "comfort", c: 1, d: D(1,0,1,1,0,0) },
+  { n: "Instant ramen, upgraded", b: "A packet, an egg, whatever's green in the fridge.", h: "Crack an egg into the broth, add chili crisp and a handful of scallions.", m: "cq", hu: "n", t: 10, mo: "comfort spicy", c: 1, d: D(1,0,0,1,0,0) },
+  { n: "Peanut butter & banana toast", b: "Four ingredients, zero decisions left.", h: "Toast dark, sprinkle salt on top. Honey if you've got it.", m: "qc", hu: "s", t: 4, mo: "sweet comfort", c: 1, d: D(1,1,0,1,0,0) },
+  { n: "Quesadilla", b: "Cheese, tortilla, pan. Done.", h: "Crisp both sides dry — no oil needed. Salsa on the side.", m: "c", hu: "n", t: 12, mo: "comfort", c: 1, d: D(1,0,1,1,0,0) },
+  { n: "Fried rice from leftovers", b: "Yesterday's rice is the whole point.", h: "Cold rice, hot pan, egg last. Soy sauce and sesame oil to finish.", m: "c", hu: "nb", t: 15, mo: "comfort", c: 1, d: D(1,0,0,1,0,0) },
+  { n: "Pasta aglio e olio", b: "Garlic, oil, chili. Nothing else needed.", h: "Toast the garlic slowly in good oil, then finish the pasta in the pan with a splash of its water.", m: "c", hu: "nb", t: 20, mo: "comfort", c: 1, d: D(1,1,0,1,0,0) },
+  { n: "Cacio e pepe", b: "Three ingredients that will humble you.", h: "Take the pan off the heat before the cheese goes in, or it clumps.", m: "c", hu: "n", t: 20, mo: "comfort", c: 2, d: D(1,0,1,1,0,0) },
+  { n: "Fridge-raid salad", b: "Whatever's in there, plus a real dressing.", h: "Olive oil, lemon, mustard, salt — shake it in a jar. That's the difference.", m: "c", hu: "sn", t: 10, mo: "fresh", c: 1, d: D(1,1,0,0,0,0) },
+  { n: "Avocado toast with a fried egg", b: "Basic for a reason.", h: "Chili flakes, flaky salt, and a squeeze of lemon over the top.", m: "c", hu: "sn", t: 8, mo: "fresh comfort", c: 1, d: D(1,0,0,1,0,0) },
+  { n: "Yogurt bowl with granola", b: "Cold, sweet, takes ninety seconds.", h: "Honey, then fruit, then granola last so it stays crunchy.", m: "q", hu: "s", t: 3, mo: "sweet fresh", c: 1, d: D(1,0,1,1,0,0) },
+  { n: "Rice bowl with a fried egg", b: "Runny yolk over hot rice. Peak efficiency.", h: "Crispy-edged egg, soy sauce, sesame oil, furikake if you have it.", m: "c", hu: "n", t: 12, mo: "comfort", c: 1, d: D(1,0,0,1,0,0) },
+  { n: "Chicken stir-fry", b: "One pan, hot and fast, rice underneath.", h: "Get the pan properly hot first and don't crowd it — that's the whole technique.", m: "c", hu: "b", t: 30, mo: "comfort spicy", c: 2, d: D(0,0,0,1,0,0) },
+  { n: "Sheet-pan chicken and vegetables", b: "Throw it in the oven and walk away.", h: "425°F, everything in one layer, don't stir it for 25 minutes.", m: "c", hu: "b", t: 45, mo: "comfort", c: 2, d: D(0,0,0,0,0,0) },
+  { n: "A big pot of chili", b: "Cook once, eat for three days.", h: "Brown the meat hard before anything else goes in. Better tomorrow.", m: "c", hu: "b", t: 60, mo: "comfort spicy", c: 2, d: D(0,0,0,0,0,0) },
+  { n: "Black bean soup", b: "Cheap, filling, secretly great.", h: "Blend half of it and stir it back in — instant body. Lime at the end.", m: "c", hu: "n", t: 30, mo: "comfort", c: 1, d: D(1,1,0,0,0,0) },
+  { n: "Crispy black bean tacos", b: "Beans, corn tortillas, a very hot pan.", h: "Mash the beans, fold, pan-fry until the tortilla blisters. Lime and hot sauce.", m: "c", hu: "nb", t: 25, mo: "spicy comfort", c: 1, d: D(1,1,0,0,0,0) },
+  { n: "A real burger at home", b: "Better than most places, honestly.", h: "Don't press it. Salt only the outside, right before it hits the pan.", m: "c", hu: "b", t: 25, mo: "comfort", c: 2, d: D(0,0,1,1,0,0) },
+  { n: "Breakfast for dinner", b: "Pancakes and eggs at 7pm. Correct.", h: "Rest the batter five minutes. Butter the pan between every batch.", m: "c", hu: "b", t: 25, mo: "comfort sweet", c: 1, d: D(1,0,1,1,0,0) },
+  { n: "Roasted veg grain bowl", b: "Feels virtuous, tastes like tahini.", h: "Roast until the edges are genuinely dark, then tahini-lemon sauce over everything.", m: "c", hu: "nb", t: 40, mo: "fresh", c: 2, d: D(1,1,0,0,0,0) },
+  { n: "Miso soup and rice", b: "Quiet, warm, restorative.", h: "Never boil the miso — stir it in off the heat. Scallions on top.", m: "c", hu: "sn", t: 10, mo: "fresh comfort", c: 1, d: D(1,1,0,0,0,0) },
+  { n: "Loaded baked potato", b: "An hour of doing nothing, then a great dinner.", h: "Rub with oil and salt, straight on the oven rack at 400°F. Split, then pile it high.", m: "c", hu: "nb", t: 60, mo: "comfort", c: 1, d: D(1,0,1,0,0,0) },
+  { n: "Shakshuka", b: "Eggs poached in spiced tomato. Bread mandatory.", h: "Simmer the sauce until it's thick before making wells for the eggs. Cover to set the tops.", m: "c", hu: "nb", t: 30, mo: "spicy comfort new", c: 2, d: D(1,0,0,0,0,0) },
+  { n: "Pesto pasta with peas", b: "Green, fast, tastes like summer.", h: "Frozen peas into the pasta water for the last minute. Save a splash of that water for the sauce.", m: "c", hu: "n", t: 18, mo: "comfort fresh", c: 2, d: D(1,0,1,1,0,0) },
+  { n: "Jarred curry over rice", b: "No shame. It's a great weeknight.", h: "Bloom the sauce in a little oil first and add something fresh at the end — spinach, lime, cilantro.", m: "c", hu: "nb", t: 20, mo: "spicy comfort", c: 1, d: D(1,1,0,0,0,0) },
+  { n: "Grilled chicken salad", b: "Actually satisfying when the chicken is seasoned properly.", h: "Season the chicken hard, rest it five minutes, slice against the grain.", m: "c", hu: "n", t: 25, mo: "fresh", c: 2, d: D(0,0,0,0,0,0) },
+  { n: "Elevated boxed mac and cheese", b: "The blue box plus one good idea.", h: "Extra butter, a splash of milk, black pepper — and stir in something sharp like mustard.", m: "c", hu: "nb", t: 15, mo: "comfort", c: 1, d: D(1,0,1,1,0,0) },
+  { n: "Pan-fried frozen dumplings", b: "Freezer to plate in twelve minutes.", h: "Oil, then water, then lid. Uncover at the end to crisp the bottoms.", m: "cq", hu: "n", t: 12, mo: "comfort", c: 1, d: D(1,0,0,1,0,0) },
+  { n: "Cereal, unapologetically", b: "It's a meal if you decide it is.", h: "Big bowl. Cold milk. No further notes.", m: "q", hu: "s", t: 2, mo: "comfort sweet", c: 1, d: D(1,0,1,1,0,0) },
+  { n: "Apple, cheese, crackers", b: "A snack plate that counts as dinner.", h: "Sharp cheddar, a crisp apple, salted crackers. Add nuts if you want it to go further.", m: "q", hu: "s", t: 3, mo: "fresh", c: 1, d: D(1,0,1,1,0,0) },
+  { n: "Trail mix and a banana", b: "Pocket food. Deeply unglamorous, works.", h: "Nuts and dried fruit, then the banana. You'll be fine for two hours.", m: "q", hu: "s", t: 1, mo: "fresh", c: 1, d: D(1,1,0,0,0,0) },
+  { n: "A serious smoothie", b: "Frozen fruit, oat milk, something green you won't taste.", h: "Frozen banana is what makes it thick. Add peanut butter for staying power.", m: "q", hu: "sn", t: 5, mo: "fresh sweet", c: 1, d: D(1,1,0,0,0,0) },
+  { n: "Deli sandwich", b: "Someone else builds it, you eat it standing up.", h: "Ask for oil, vinegar, and salt on it — that's what makes deli sandwiches taste like deli sandwiches.", m: "qt", hu: "nb", t: 10, mo: "comfort", c: 1, d: D(0,0,1,1,0,0) },
+  { n: "Bagel with cream cheese", b: "Toasted, and not open-faced. Fight about it.", h: "Toast it, salt the cream cheese, add tomato and red onion if you're feeling ambitious.", m: "q", hu: "sn", t: 5, mo: "comfort", c: 1, d: D(1,0,1,1,0,0) },
+  { n: "Store rotisserie chicken", b: "The best value in the entire grocery store.", h: "Eat half tonight with bread and hot sauce. Shred the rest for tomorrow.", m: "qc", hu: "b", t: 10, mo: "comfort", c: 2, d: D(0,0,0,0,0,0) },
+  { n: "Leftovers, reheated properly", b: "You already made this. Past you was thoughtful.", h: "Skillet, not microwave, if it was ever crispy. Add something fresh on top so it feels new.", m: "q", hu: "n", t: 5, mo: "comfort", c: 1, d: D(1,0,0,0,0,0) },
+  { n: "Pizza", b: "Never once been the wrong answer.", h: "Order the large. Reheat leftovers in a dry skillet with a lid.", m: "ot", hu: "nb", t: 35, mo: "comfort", c: 2, d: D(1,0,1,1,0,0) },
+  { n: "Pad thai", b: "Sweet, sour, peanuts, lime.", h: "Squeeze all the lime. Ask for extra chili if you like heat.", m: "ot", hu: "nb", t: 35, mo: "comfort new", c: 2, d: D(0,0,0,0,0,0) },
+  { n: "Chicken tikka masala and naan", b: "Creamy, spiced, and the naan is not optional.", h: "Get the garlic naan. Rice too — you'll want something for the extra sauce.", m: "ot", hu: "b", t: 40, mo: "spicy comfort", c: 2, d: D(0,0,1,1,0,0) },
+  { n: "A burrito the size of your forearm", b: "One object, complete meal.", h: "Get it wrapped in foil and unwrap as you go. Salsa verde on the side.", m: "otq", hu: "b", t: 20, mo: "comfort", c: 1, d: D(1,0,1,1,0,0) },
+  { n: "Pho", b: "Broth that fixes things.", h: "Herbs and sprouts in a little at a time so they stay crisp. Hoisin and sriracha on the side, not in the bowl.", m: "to", hu: "b", t: 30, mo: "comfort fresh", c: 2, d: D(0,0,0,0,0,0) },
+  { n: "Sushi", b: "Clean, cold, a little bit of an occasion.", h: "Order one roll you always get and one you've never tried.", m: "to", hu: "nb", t: 30, mo: "fresh new", c: 3, d: D(0,0,0,0,1,0) },
+  { n: "Poke bowl", b: "Fast, fresh, doesn't leave you sluggish.", h: "Go heavy on the crunchy toppings and easy on the mayo-based sauces.", m: "toq", hu: "n", t: 15, mo: "fresh", c: 3, d: D(0,0,0,0,1,0) },
+  { n: "Wings", b: "Messy, communal, worth the napkins.", h: "Order two sauces. Get the celery — you'll want the break.", m: "ot", hu: "nb", t: 35, mo: "spicy comfort", c: 2, d: D(0,0,0,0,0,0) },
+  { n: "A bowl of ramen at a real shop", b: "Twenty minutes of total silence.", h: "Sit at the counter, eat it fast while the noodles are right.", m: "t", hu: "b", t: 35, mo: "comfort", c: 2, d: D(0,0,0,1,0,1) },
+  { n: "Korean fried chicken", b: "The crunch is structurally different. It just is.", h: "Half soy-garlic, half spicy. Pickled radish resets your mouth between pieces.", m: "ot", hu: "b", t: 40, mo: "spicy comfort", c: 3, d: D(0,0,0,1,0,0) },
+  { n: "Falafel wrap", b: "Cheap, fast, unreasonably good.", h: "Extra pickles and hot sauce. Ask them not to over-stuff it or it falls apart.", m: "toq", hu: "n", t: 15, mo: "fresh new", c: 1, d: D(1,1,0,1,0,0) },
+  { n: "Bánh mì", b: "Crackly bread, pickles, herbs, chili.", h: "Eat it within the hour — that bread waits for no one.", m: "tq", hu: "n", t: 12, mo: "fresh new", c: 1, d: D(0,0,0,1,0,1) },
+  { n: "Birria tacos", b: "Dip everything. That's the entire experience.", h: "Get the consommé on the side and dip each taco before every bite.", m: "to", hu: "b", t: 35, mo: "spicy new", c: 2, d: D(0,0,0,0,0,0) },
+  { n: "Gyro plate", b: "Meat, rice, tzatziki, warm pita.", h: "Plate over sandwich — you get more of everything and it travels better.", m: "to", hu: "b", t: 30, mo: "comfort", c: 2, d: D(0,0,1,1,0,0) },
+  { n: "Dim sum", b: "Twelve small things instead of one big thing.", h: "Go with other people and over-order. Har gow, siu mai, turnip cake, egg tart last.", m: "t", hu: "b", t: 45, mo: "new comfort", c: 2, d: D(0,0,0,1,1,1) },
+  { n: "Burger and fries, out", b: "Someone else's fryer is better than yours.", h: "Ask for the fries well done. Milkshake if it's that kind of day.", m: "to", hu: "b", t: 30, mo: "comfort", c: 2, d: D(0,0,1,1,0,0) },
+  { n: "A diner breakfast plate", b: "Eggs, potatoes, toast, coffee refills.", h: "Hash browns crispy, eggs over easy, and let them keep filling the coffee.", m: "t", hu: "b", t: 30, mo: "comfort", c: 2, d: D(0,0,1,1,0,1) },
+  { n: "A build-your-own burrito bowl", b: "Fast-casual, endlessly adjustable.", h: "Double the beans instead of double the rice. Ask for the vinaigrette.", m: "tqo", hu: "b", t: 15, mo: "fresh comfort", c: 2, d: D(1,0,1,0,0,0) },
+  { n: "Thai green curry", b: "Coconut, chili, herbs, rice to soak it up.", h: "Ask for it actually spicy if you mean it. Order extra rice.", m: "ot", hu: "b", t: 35, mo: "spicy new", c: 2, d: D(1,1,0,0,0,0) },
+  { n: "Chicken shawarma plate", b: "Garlic sauce is the reason.", h: "Get extra garlic sauce and extra pickles. It is never enough.", m: "to", hu: "b", t: 30, mo: "comfort new", c: 2, d: D(0,0,1,1,0,0) },
+  { n: "Fish and chips", b: "Vinegar, salt, a genuinely huge piece of fish.", h: "Malt vinegar, and eat it before the batter loses its nerve.", m: "to", hu: "b", t: 35, mo: "comfort", c: 2, d: D(0,0,0,1,1,0) },
+  { n: "Curry udon", b: "Thick noodles, thick broth, immediate warmth.", h: "Wear a color that hides splashes. This is not a tidy meal.", m: "ot", hu: "b", t: 30, mo: "comfort new", c: 2, d: D(0,0,0,1,0,0) },
+  { n: "Street corn and tacos", b: "Elote first, then whatever's on the spit.", h: "Elote, then al pastor. Lime and salsa verde on everything.", m: "t", hu: "n", t: 20, mo: "spicy new", c: 1, d: D(0,0,1,0,0,1) },
+  { n: "Ice cream for dinner", b: "An honest choice, honestly made.", h: "Two scoops, one you always get and one you don't. Eat it outside.", m: "qt", hu: "s", t: 5, mo: "sweet", c: 1, d: D(1,0,1,0,0,0) },
+  { n: "A donut and a coffee", b: "Not balanced. Still correct sometimes.", h: "Whatever came out of the fryer most recently. Ask them.", m: "qt", hu: "s", t: 5, mo: "sweet", c: 1, d: D(1,0,1,1,0,0) },
+  { n: "Boba and a snack", b: "Half drink, half meal, fully a decision.", h: "Half sugar, less ice. Add a popcorn chicken or a bun on the side.", m: "qt", hu: "s", t: 10, mo: "sweet new", c: 1, d: D(1,0,1,0,0,0) }
+];
+
+const QUESTIONS = [
+  { id: "mode", q: "Where's this meal coming from?", sub: "Be honest about how much you actually want to move.",
+    opts: [
+      { v: "c", l: "I'll cook", d: "Kitchen, pan, a little effort" },
+      { v: "o", l: "Order in", d: "Delivery or pickup" },
+      { v: "t", l: "Go out", d: "Sit somewhere, be a person" },
+      { v: "q", l: "Whatever's fastest", d: "Minimum effort, food now" }
+    ] },
+  { id: "hunger", q: "How hungry are you, really?", sub: "This changes the answer more than anything else.",
+    opts: [
+      { v: "s", l: "Snacky", d: "Something small to take the edge off" },
+      { v: "n", l: "Normal hungry", d: "A regular meal" },
+      { v: "b", l: "Starving", d: "Bring the whole plate" }
+    ] },
+  { id: "time", q: "How long can you wait?", sub: "Counting from right now to the first bite.",
+    opts: [
+      { v: 12, l: "Ten minutes, tops", d: "I'm already irritable" },
+      { v: 32, l: "Half an hour", d: "Reasonable" },
+      { v: 90, l: "I've got time", d: "Cooking is the point" }
+    ] },
+  { id: "mood", q: "What sounds good right now?", sub: "Gut reaction. Don't overthink this one.",
+    opts: [
+      { v: "comfort", l: "Something comforting", d: "Warm, familiar, heavy-ish" },
+      { v: "fresh", l: "Fresh and light", d: "I don't want to feel like a brick" },
+      { v: "spicy", l: "Spicy", d: "Make it hurt a little" },
+      { v: "sweet", l: "Sweet", d: "Dessert-adjacent, no judgment" },
+      { v: "new", l: "Surprise me", d: "Something I don't make every week" }
+    ] },
+  { id: "budget", q: "What are we spending?", sub: "",
+    opts: [
+      { v: 1, l: "As little as possible", d: "Pantry money" },
+      { v: 2, l: "Normal", d: "A regular meal's worth" },
+      { v: 3, l: "Treat myself", d: "It's been a week" }
+    ] },
+  { id: "diet", q: "Anything off the table?", sub: "Pick any that apply, or skip it.", multi: true,
+    opts: [
+      { v: "veg", l: "Vegetarian" },
+      { v: "vegan", l: "Vegan" },
+      { v: "nodairy", l: "No dairy" },
+      { v: "nogluten", l: "No gluten" },
+      { v: "nosea", l: "No seafood" },
+      { v: "nopork", l: "No pork" }
+    ] }
+];
+
+const RULES = {
+  veg:     x => x.d.v,
+  vegan:   x => x.d.vg,
+  nodairy: x => !x.d.da,
+  nogluten:x => !x.d.gl,
+  nosea:   x => !x.d.sf,
+  nopork:  x => !x.d.pk
+};
+
+const MOOD_LABEL = { comfort: "Comfort food", fresh: "Fresh + light", spicy: "Brings the heat", sweet: "Sweet", new: "Something different" };
+const RECENT_KEY = "wse.recent";
+
+const state = { step: -1, answers: { diet: [] }, ranked: [], shown: 0 };
+
+/* ---------- storage (may throw in private windows / previews) ---------- */
+function recent() {
+  try { return JSON.parse(localStorage.getItem(RECENT_KEY) || "[]"); } catch (e) { return []; }
+}
+function remember(name) {
+  try {
+    const list = [name, ...recent().filter(x => x !== name)].slice(0, 6);
+    localStorage.setItem(RECENT_KEY, JSON.stringify(list));
+  } catch (e) { /* fine — it's only a nicety */ }
+}
+
+/* ---------- the engine ---------- */
+function rank(a) {
+  const skipped = recent();
+  let pool = DISHES.filter(x => a.diet.every(r => RULES[r](x)));
+  let byMode = pool.filter(x => x.m.includes(a.mode));
+  if (byMode.length >= 4) pool = byMode;
+
+  let inTime = pool.filter(x => x.t <= a.time);
+  if (inTime.length >= 4) pool = inTime;
+
+  const scored = pool.map(x => {
+    let s = 0;
+    if (x.m.includes(a.mode)) s += 5;
+    if (x.hu.includes(a.hunger)) s += 4;
+    if (a.mood === "new") s += x.mo.includes("new") ? 5 : 1;
+    else if (x.mo.includes(a.mood)) s += 6;
+    if (x.t <= a.time) s += 3; else s -= 3 * Math.ceil((x.t - a.time) / 20);
+    if (x.t <= a.time * 0.55) s += 1;
+    if (x.c <= a.budget) s += 2; else s -= 5;
+    if (a.budget === 3 && x.c >= 2) s += 2;
+    if (a.hunger === "b" && x.hu.includes("s")) s -= 3;
+    if (skipped.includes(x.n)) s -= 7;
+    return { dish: x, score: s + Math.random() * 3.2 };
+  });
+
+  return scored.sort((p, q) => q.score - p.score).map(x => x.dish);
+}
+
+/* ---------- rendering ---------- */
+const stage = document.getElementById("stage");
+const ticks = document.getElementById("ticks");
+const stepLabel = document.getElementById("stepLabel");
+const backBtn = document.getElementById("backBtn");
+const hint = document.getElementById("hint");
+
+function drawRail() {
+  ticks.innerHTML = QUESTIONS.map((_, i) => {
+    const cls = state.step > i ? "done" : state.step === i ? "now" : "";
+    return '<span class="tick ' + cls + '"></span>';
+  }).join("");
+  if (state.step < 0) stepLabel.innerHTML = "<b>Start</b>";
+  else if (state.step >= QUESTIONS.length) stepLabel.innerHTML = "<b>Verdict</b>";
+  else stepLabel.innerHTML = "Question <b>" + (state.step + 1) + "</b> of " + QUESTIONS.length;
+  backBtn.hidden = state.step < 0 || state.step >= QUESTIONS.length;
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+function renderIntro() {
+  state.step = -1;
+  drawRail();
+  hint.textContent = "";
+  stage.innerHTML =
+    '<div class="screen">' +
+      '<span class="eyebrow">Six questions &middot; about thirty seconds</span>' +
+      '<h1>You\'re hungry. Let\'s end the argument.</h1>' +
+      '<p class="sub">Answer a few quick questions and you\'ll get one real answer &mdash; ' +
+      'plus how to actually pull it off. No scrolling through delivery apps for twenty minutes.</p>' +
+      '<div class="row"><button class="btn" id="go">Start</button></div>' +
+    '</div>';
+  document.getElementById("go").onclick = () => renderQuestion(0);
+  document.getElementById("go").focus();
+}
+
+function renderQuestion(i) {
+  state.step = i;
+  drawRail();
+  const Q = QUESTIONS[i];
+  const picked = state.answers[Q.id];
+  hint.textContent = Q.multi ? "Press 1-" + Q.opts.length + ", then Enter" : "Press 1-" + Q.opts.length;
+
+  stage.innerHTML =
+    '<div class="screen">' +
+      '<span class="eyebrow">' + esc(Q.id === "diet" ? "Last one" : "Question " + (i + 1)) + '</span>' +
+      '<h2>' + esc(Q.q) + '</h2>' +
+      (Q.sub ? '<p class="sub">' + esc(Q.sub) + '</p>' : "") +
+      '<div class="opts" id="opts">' +
+        Q.opts.map((o, k) =>
+          '<button class="opt" data-v="' + esc(o.v) + '" aria-pressed="' +
+          (Q.multi && picked && picked.includes(o.v) ? "true" : "false") + '">' +
+            '<span class="key">' + (k + 1) + '</span>' +
+            '<span class="lbl">' + esc(o.l) + (o.d ? '<span class="dsc">' + esc(o.d) + "</span>" : "") + "</span>" +
+          "</button>"
+        ).join("") +
+      "</div>" +
+      (Q.multi ? '<div class="row"><button class="btn" id="done">' +
+        (picked && picked.length ? "Done" : "No restrictions") + "</button></div>" : "") +
+    "</div>";
+
+  const opts = [...stage.querySelectorAll(".opt")];
+  opts.forEach(btn => {
+    btn.onclick = () => {
+      const raw = btn.dataset.v;
+      if (Q.multi) {
+        const list = state.answers.diet;
+        const at = list.indexOf(raw);
+        if (at > -1) list.splice(at, 1); else list.push(raw);
+        btn.setAttribute("aria-pressed", at > -1 ? "false" : "true");
+        document.getElementById("done").textContent = list.length ? "Done" : "No restrictions";
+      } else {
+        state.answers[Q.id] = isNaN(Number(raw)) ? raw : Number(raw);
+        advance(i);
+      }
+    };
+  });
+  if (Q.multi) document.getElementById("done").onclick = () => advance(i);
+  opts[0].focus({ preventScroll: true });
+}
+
+function advance(i) {
+  if (i + 1 < QUESTIONS.length) renderQuestion(i + 1);
+  else renderResult(true);
+}
+
+function renderResult(fresh) {
+  state.step = QUESTIONS.length;
+  drawRail();
+  hint.textContent = "Press R for another";
+  if (fresh) {
+    state.ranked = rank(state.answers);
+    state.shown = 0;
+  }
+  if (!state.ranked.length) {
+    stage.innerHTML =
+      '<div class="screen"><span class="eyebrow">Hm</span>' +
+      "<h2>Nothing clears every filter.</h2>" +
+      '<p class="sub">Loosen one answer &mdash; usually the restrictions or the clock &mdash; and try again.</p>' +
+      '<div class="row"><button class="btn" id="again">Start over</button></div></div>';
+    document.getElementById("again").onclick = () => { state.answers = { diet: [] }; renderIntro(); };
+    return;
+  }
+
+  const pick = state.ranked[state.shown];
+  const alts = [state.ranked[state.shown + 1], state.ranked[state.shown + 2]].filter(Boolean);
+  remember(pick.n);
+
+  const chips = [];
+  chips.push('<span class="chip">~' + pick.t + " min</span>");
+  chips.push('<span class="chip">' + "$".repeat(pick.c) + "</span>");
+  const moodHit = pick.mo.split(" ").find(m => m === state.answers.mood) || pick.mo.split(" ")[0];
+  chips.push('<span class="chip hot">' + esc(MOOD_LABEL[moodHit] || moodHit) + "</span>");
+  if (pick.d.vg) chips.push('<span class="chip veg">Vegan</span>');
+  else if (pick.d.v) chips.push('<span class="chip veg">Vegetarian</span>');
+
+  const verb = { c: "Cook it", o: "Order it", t: "Go get it", q: "Grab it" }[state.answers.mode] || "Do it";
+
+  stage.innerHTML =
+    '<div class="screen">' +
+      '<span class="eyebrow">Tonight, eat</span>' +
+      '<div class="ticket">' +
+        '<div class="dish">' + esc(pick.n) + "</div>" +
+        '<p class="blurb">' + esc(pick.b) + "</p>" +
+        '<div class="chips">' + chips.join("") + "</div>" +
+        '<div class="how"><span class="tag">' + esc(verb) + "</span><span>" + esc(pick.h) + "</span></div>" +
+      "</div>" +
+      (alts.length
+        ? '<div class="alts"><span class="alt-hd">If not that</span>' +
+          alts.map((a, k) =>
+            '<button class="alt" data-i="' + (state.shown + 1 + k) + '">' +
+              '<span class="an">' + esc(a.n) + "</span>" +
+              '<span class="am">~' + a.t + " min &middot; " + "$".repeat(a.c) + "</span>" +
+            "</button>"
+          ).join("") + "</div>"
+        : "") +
+      '<div class="row">' +
+        '<button class="btn" id="reroll">Show me another</button>' +
+        '<button class="btn ghost" id="again">Start over</button>' +
+      "</div>" +
+    "</div>";
+
+  stage.querySelectorAll(".alt").forEach(b => {
+    b.onclick = () => { state.shown = Number(b.dataset.i); renderResult(false); };
+  });
+  document.getElementById("reroll").onclick = reroll;
+  document.getElementById("again").onclick = () => { state.answers = { diet: [] }; renderIntro(); };
+}
+
+function reroll() {
+  state.shown += 1;
+  if (state.shown >= state.ranked.length) state.shown = 0;
+  renderResult(false);
+}
+
+/* ---------- keyboard ---------- */
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const onResult = state.step === QUESTIONS.length;
+  if (onResult && (e.key === "r" || e.key === "R")) { e.preventDefault(); reroll(); return; }
+  if (e.key === "Backspace" && state.step > 0 && !onResult) { e.preventDefault(); renderQuestion(state.step - 1); return; }
+  if (state.step < 0 || onResult) return;
+  const n = Number(e.key);
+  const opts = [...stage.querySelectorAll(".opt")];
+  if (n >= 1 && n <= opts.length) { e.preventDefault(); opts[n - 1].click(); }
+  else if (e.key === "Enter" && QUESTIONS[state.step].multi) { e.preventDefault(); advance(state.step); }
+});
+
+backBtn.onclick = () => {
+  if (state.step > 0) renderQuestion(state.step - 1);
+  else renderIntro();
+};
+
+renderIntro();
+</script>

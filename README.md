@@ -4,6 +4,19 @@ A "Hey Nova" voice superagent for your iPad. Say a Siri phrase, Nova figures out
 what you meant, and your iPad carries it out: web search, play music, shop on
 Amazon, or text a friend.
 
+## What should I eat?
+
+A standalone, no-build web app that asks a few quick questions (how you're
+getting food, how hungry you are, how long you can wait, what sounds good,
+budget, and any dietary restrictions) and gives you one specific dish to make
+or order, plus a one-line tip on how to actually pull it off — with runner-up
+options if the first one's wrong.
+
+It's a single static file with no dependencies: open `web/what-to-eat/index.html`
+directly in a browser, or serve the `web/what-to-eat/` folder from any static
+host. It doesn't call the Nova backend or use the Anthropic API — all the
+picking logic runs client-side.
+
 ## Why it works this way
 
 iOS doesn't let a background app silently control other apps (Amazon, Messages,
