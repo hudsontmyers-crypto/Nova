@@ -6,7 +6,10 @@
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
-    "dev": "node --watch src/server.js"
+    "dev": "node --watch src/server.js",
+    "due-tomorrow": "node scripts/due-tomorrow.js",
+    "google-auth": "node scripts/google-auth.js",
+    "test": "node --test test/*.test.js"
   },
   "engines": {
     "node": ">=18"

@@ -2,7 +2,7 @@
 
 A "Hey Nova" voice superagent for your iPad. Say a Siri phrase, Nova figures out
 what you meant, and your iPad carries it out: web search, play music, shop on
-Amazon, or text a friend.
+Amazon, text a friend, or write up everything you have due tomorrow.
 
 ## Why it works this way
 
@@ -99,6 +99,89 @@ Nova will figure out what you meant, say it back to you, and do it.
 > a bare "Hey Nova" isn't possible for third-party automations. "Hey Siri,
 > Nova" is the closest real equivalent and is what the Shortcut name gives you.
 
+## Homework: "What's due tomorrow?"
+
+Nova can check **ManageBac** and **Blackbaud**, pull everything due tomorrow,
+and write it into a **Google Doc**. Ask by voice ("Hey Siri, Nova" → *"what's
+due tomorrow?"*), hit the endpoint on a schedule, or run it from a terminal.
+
+### Step 1 — get your two calendar feed URLs
+
+Both platforms publish a personal feed of *your* deadlines. This is the route
+that works without asking your school for anything.
+
+- **ManageBac** — click **Calendar** in the left menu, then **Subscribe to
+  calendar** (scroll down if you don't see it) and copy the URL.
+- **Blackbaud** — in your student portal's calendar or assignment view, use the
+  subscribe / iCal / "add to calendar" option and copy the URL.
+
+Paste both into `.env` as `MANAGEBAC_ICAL_URL` and `BLACKBAUD_ICAL_URL`
+(swap a leading `webcal://` for `https://`). Anyone holding those URLs can read
+your deadlines, so keep them out of screenshots and commits — `.env` is
+already gitignored.
+
+> Heads up on the ManageBac feed: it covers roughly one month back and three
+> months forward, which is plenty for "tomorrow" but not for next semester.
+
+### Step 2 — let Nova write to Google Docs
+
+At [console.cloud.google.com](https://console.cloud.google.com): create a
+project → enable the **Google Docs API** → OAuth consent screen (External, add
+your own email as a test user) → **Credentials → Create OAuth client ID →
+Desktop app**. Put the client ID and secret in `.env`, then:
+
+```bash
+npm run google-auth
+```
+
+Open the URL it prints, approve, and paste the resulting
+`GOOGLE_REFRESH_TOKEN` into `.env`.
+
+By default each run creates a new doc. Set `GOOGLE_DOC_ID` to a document ID and
+Nova appends to that one instead — one bookmarkable doc that grows a dated
+section every day.
+
+### Step 3 — run it
+
+```bash
+npm run due-tomorrow                       # check both, write the doc
+npm run due-tomorrow -- --dry-run          # check both, print only
+npm run due-tomorrow -- --date 2026-09-02  # check one specific day
+```
+
+```
+Due Friday, August 21, 2026  (America/Boise)
+
+• Chapter 7 problem set — DP Physics HL  [ManageBac]
+• Essay outline — English A Lang & Lit (due 11:59 PM)  [ManageBac]
+```
+
+To have it waiting for you every morning, POST to the endpoint on a schedule
+(cron, a Render cron job, or an iOS Automation):
+
+```bash
+curl -X POST https://YOUR-DEPLOY-URL/api/due-tomorrow -H "x-nova-key: $NOVA_API_KEY"
+```
+
+Set `NOVA_TIMEZONE` to your timezone. A server running in UTC otherwise rolls
+over to "tomorrow" in the middle of your evening and writes down the wrong day.
+
+If only one platform is configured — or one is down — Nova still writes the
+other one's assignments and notes what it couldn't reach, rather than failing
+the whole digest.
+
+### If your school gives you real API access
+
+Both platforms have proper REST APIs, and Nova will use them instead of the
+feeds if you fill in the keys. Be aware of what they cost you: a ManageBac
+Public API token is minted by an admin under *Settings → Develop → API Manager*
+and acts as a master key to school-wide data, and Blackbaud's SKY API needs a
+developer subscription key plus an OAuth app your school's Blackbaud
+administrator approves. Schools don't usually hand either to a student. See
+`.env.example` for the variables; the exact ManageBac assignments path differs
+slightly between deployments, so `MANAGEBAC_API_PATH` is overridable — check
+your school's in-product Reference Docs tab.
+
 ## API contract
 
 `POST /api/command` (header `x-nova-key: <NOVA_API_KEY>`, JSON body `{"text": "..."}`)
@@ -111,6 +194,13 @@ Returns one of:
 { "type": "send_text",  "speak": "...", "contact_name": "...", "message": "..." }
 { "type": "clarify",    "speak": "..." }
 ```
+
+Asking about homework returns an `open_url` pointing at the Google Doc, so the
+Shortcut needs no extra branch for it — step 5's "Open URLs" action already
+handles it.
+
+`POST /api/due-tomorrow` (same `x-nova-key` header, no body) runs the homework
+digest on its own and returns the parsed list plus `doc_url`.
 
 ## Extending Nova
 

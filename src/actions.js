@@ -1,5 +1,5 @@
 // The single tool Claude uses to tell Nova what to do. Keeping this to exactly
-// the four capabilities Nova supports (plus a clarify fallback) instead of a
+// the capabilities Nova supports (plus a clarify fallback) instead of a
 // generic "do anything" action, so every possible model output maps to
 // something the Shortcut actually knows how to execute.
 export const EXECUTE_ACTION_TOOL = {
@@ -11,10 +11,12 @@ export const EXECUTE_ACTION_TOOL = {
     properties: {
       action: {
         type: "string",
-        enum: ["web_search", "play_music", "shop_amazon", "send_text", "clarify"],
+        enum: ["web_search", "play_music", "shop_amazon", "send_text", "homework_due", "clarify"],
         description:
           "web_search: look something up on the web. play_music: play a song/artist/playlist. " +
           "shop_amazon: search for a product to buy on Amazon. send_text: send a message to a contact. " +
+          "homework_due: check ManageBac and Blackbaud for what's due and write it to a Google Doc — " +
+          "use this for any question about homework, assignments, deadlines, or what's due. " +
           "clarify: the request was too ambiguous to act on (e.g. no message content, no clear query).",
       },
       query: {
@@ -92,6 +94,12 @@ export function toShortcutResponse(toolInput) {
         contact_name: toolInput.contact_name || "",
         message: toolInput.message || "",
       };
+    }
+    // A marker, not a final answer: server.js intercepts this action, runs the
+    // ManageBac/Blackbaud lookup, and turns it into an `open_url` pointing at
+    // the Google Doc. The Shortcut never sees this type.
+    case "homework_due": {
+      return { type: "homework_due", speak };
     }
     case "clarify":
     default: {

@@ -2,6 +2,8 @@ import "dotenv/config";
 import express from "express";
 import Anthropic from "@anthropic-ai/sdk";
 import { EXECUTE_ACTION_TOOL, SYSTEM_PROMPT, toShortcutResponse } from "./actions.js";
+import { collectDueTomorrow, formatLines, speakSummary } from "./due-tomorrow/index.js";
+import { writeDigest } from "./due-tomorrow/google-docs.js";
 
 const { ANTHROPIC_API_KEY, NOVA_API_KEY, PORT = 3000 } = process.env;
 
@@ -29,6 +31,38 @@ function requireNovaKey(req, res, next) {
 
 app.get("/health", (_req, res) => res.json({ ok: true }));
 
+// Checks ManageBac and Blackbaud for tomorrow's deadlines and appends them to
+// the Google Doc. Shared by the voice path and the standalone endpoint below.
+async function runHomeworkDigest() {
+  const report = await collectDueTomorrow();
+  const lines = formatLines(report);
+  const doc = await writeDigest({
+    title: "Nova — Homework",
+    heading: `Due ${report.displayDate}`,
+    lines,
+  });
+  return { report, lines, doc };
+}
+
+// Lets you trigger the digest without saying anything — handy for a nightly
+// cron job that has the doc waiting for you in the morning.
+app.post("/api/due-tomorrow", requireNovaKey, async (_req, res) => {
+  try {
+    const { report, doc } = await runHomeworkDigest();
+    res.json({
+      date: report.dateKey,
+      display_date: report.displayDate,
+      count: report.items.length,
+      items: report.items,
+      notes: report.sources.filter((s) => s.skipped || s.error).map((s) => `${s.source}: ${s.error || s.skipped}`),
+      doc_url: doc.url,
+    });
+  } catch (err) {
+    console.error("homework digest failed:", err);
+    res.status(502).json({ error: err.message });
+  }
+});
+
 app.post("/api/command", requireNovaKey, async (req, res) => {
   const text = (req.body?.text || "").trim();
   if (!text) {
@@ -48,6 +82,18 @@ app.post("/api/command", requireNovaKey, async (req, res) => {
     const toolUse = completion.content.find((block) => block.type === "tool_use");
     if (!toolUse) {
       return res.status(502).json({ error: "model did not return an action" });
+    }
+
+    // "What's due tomorrow?" needs real work done before there's anything to
+    // say, so it's resolved here rather than in the pure mapping function.
+    if (toolUse.input.action === "homework_due") {
+      try {
+        const { report, doc } = await runHomeworkDigest();
+        return res.json({ type: "open_url", speak: speakSummary(report), url: doc.url });
+      } catch (err) {
+        console.error("homework digest failed:", err);
+        return res.json({ type: "clarify", speak: "I couldn't get to your homework list just now." });
+      }
     }
 
     res.json(toShortcutResponse(toolUse.input));
