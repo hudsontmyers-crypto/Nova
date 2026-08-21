@@ -12,10 +12,18 @@ budget, and any dietary restrictions) and gives you one specific dish to make
 or order, plus a one-line tip on how to actually pull it off — with runner-up
 options if the first one's wrong.
 
+It also doubles as a food diary. Every dish carries estimated calories and
+protein/carb/fat, so you can log whatever you land on straight from its
+result card, or add anything else — searched from the same dish list, or
+typed in by hand — from the **Diary** tab. The diary shows the day's totals
+against goals you set, grouped by meal, with day-by-day history.
+
 It's a single static file with no dependencies: open `web/what-to-eat/index.html`
 directly in a browser, or serve the `web/what-to-eat/` folder from any static
 host. It doesn't call the Nova backend or use the Anthropic API — all the
-picking logic runs client-side.
+picking and tracking logic runs client-side. When hosted as a Claude Artifact
+with the `artifact` capability, the diary syncs through that; otherwise (or
+as a fallback) it's saved to the browser's local storage only.
 
 ## Why it works this way
 

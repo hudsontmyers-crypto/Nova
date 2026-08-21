@@ -18,6 +18,8 @@
   --turmeric-b: #E9A013;
   --herb:       #2E6B4F;
   --berry:      #B23A48;
+  --carb:       #9C6B2E;
+  --over:       #9C5A22;
   --shadow:     0 1px 0 rgba(22,36,29,.06), 0 12px 32px -20px rgba(22,36,29,.5);
 
   --step: clamp(1rem, 0.6rem + 1.4vw, 1.25rem);
@@ -40,6 +42,8 @@
     --turmeric-b: #F2B233;
     --herb:       #6FB18A;
     --berry:      #E0798A;
+    --carb:       #D9A25E;
+    --over:       #E0A458;
     --shadow:     0 1px 0 rgba(0,0,0,.3), 0 14px 34px -22px rgba(0,0,0,.9);
   }
 }
@@ -56,6 +60,8 @@
   --turmeric-b: #F2B233;
   --herb:       #6FB18A;
   --berry:      #E0798A;
+  --carb:       #D9A25E;
+  --over:       #E0A458;
   --shadow:     0 1px 0 rgba(0,0,0,.3), 0 14px 34px -22px rgba(0,0,0,.9);
 }
 
@@ -89,6 +95,7 @@ body {
   color: var(--ink-faint);
 }
 .rail-top b { color: var(--ink); font-weight: 500; }
+.rail-top[hidden] { display: none; }
 .ticks { display: flex; gap: 5px; }
 .tick {
   height: 4px; flex: 1; border-radius: 2px; background: var(--line);
@@ -199,15 +206,142 @@ h2 {
 .hint { font-family: var(--f-mono); font-size: .72rem; color: var(--ink-faint); letter-spacing: .04em; }
 @media (max-width: 520px) { .hint { display: none; } }
 
+/* ---------- tabs ---------- */
+.tabbar { display: flex; gap: 4px; background: var(--surface-2); border-radius: 10px; padding: 4px; }
+.tab {
+  flex: 1; font: inherit; font-weight: 600; font-size: .88rem; cursor: pointer;
+  border: none; border-radius: 7px; padding: 8px 10px; background: transparent; color: var(--ink-soft);
+  transition: background .15s ease, color .15s ease;
+}
+.tab:focus-visible { outline: 2px solid var(--turmeric-b); outline-offset: 2px; }
+.tab[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+
+/* ---------- log-it panel on a ticket ---------- */
+.logbar { display: flex; }
+.logform { display: flex; flex-direction: column; gap: 12px; padding-top: 14px; border-top: 1px dashed var(--line); }
+.lf-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.lf-label { font-family: var(--f-mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); }
+.seg { display: flex; gap: 4px; background: var(--surface-2); border-radius: 8px; padding: 3px; }
+.seg button {
+  font: inherit; font-size: .82rem; font-weight: 600; cursor: pointer; border: none; border-radius: 6px;
+  padding: 6px 11px; background: transparent; color: var(--ink-soft); transition: background .15s ease, color .15s ease;
+}
+.seg button.active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+.lf-preview {
+  font-family: var(--f-mono); font-size: .8rem; color: var(--ink-soft); font-variant-numeric: tabular-nums;
+}
+.toast {
+  align-self: flex-start; font-family: var(--f-mono); font-size: .78rem; color: var(--herb);
+  display: flex; align-items: center; gap: 6px;
+}
+
+/* ---------- diary: date bar ---------- */
+.datebar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.daynav {
+  font: inherit; font-size: 1rem; cursor: pointer; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--surface); color: var(--ink); width: 36px; height: 36px; flex: none;
+  display: flex; align-items: center; justify-content: center; transition: border-color .15s ease;
+}
+.daynav:hover:not(:disabled) { border-color: var(--ink-faint); }
+.daynav:disabled { opacity: .35; cursor: default; }
+.daynav:focus-visible { outline: 2px solid var(--turmeric-b); outline-offset: 2px; }
+.dateLabel { font-family: var(--f-display); font-weight: 800; font-size: 1.3rem; letter-spacing: -.01em; }
+.save-note { font-family: var(--f-mono); font-size: .7rem; color: var(--ink-faint); letter-spacing: .04em; }
+
+/* ---------- diary: summary meters ---------- */
+.summary {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 16px; box-shadow: var(--shadow);
+}
+.meter-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.meter-label {
+  font-family: var(--f-mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint);
+}
+.meter-val { font-variant-numeric: tabular-nums; font-weight: 600; }
+.meter-val small { font-weight: 400; color: var(--ink-faint); }
+.meter-val.over { color: var(--over); }
+.meter-track {
+  height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden;
+}
+.meter.big .meter-track { height: 14px; }
+.meter-fill { height: 100%; border-radius: 999px; transition: width .4s cubic-bezier(.2,.7,.3,1); }
+.meter-fill.cal  { background: var(--turmeric-b); }
+.meter-fill.prot { background: var(--herb); }
+.meter-fill.carb { background: var(--carb); }
+.meter-fill.fat  { background: var(--berry); }
+.meter-fill.over { background: var(--over); }
+.meters-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.meters-row .meter-label { font-size: .68rem; }
+.meters-row .meter-val { font-size: .82rem; }
+
+/* ---------- diary: entries ---------- */
+.entries { display: flex; flex-direction: column; gap: 16px; }
+.meal-group { display: flex; flex-direction: column; gap: 6px; }
+.meal-hd { font-family: var(--f-mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); }
+.entry {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--surface);
+}
+.entry-name { flex: 1; font-weight: 600; letter-spacing: -.01em; min-width: 0; overflow-wrap: break-word; }
+.entry-name small { font-weight: 400; color: var(--ink-faint); font-family: var(--f-mono); }
+.entry-cal { font-family: var(--f-mono); font-size: .8rem; color: var(--ink-soft); flex: none; font-variant-numeric: tabular-nums; }
+.entry-del {
+  font: inherit; cursor: pointer; border: none; background: transparent; color: var(--ink-faint);
+  width: 26px; height: 26px; border-radius: 6px; flex: none; font-size: .9rem; line-height: 1;
+  transition: color .15s ease, background .15s ease;
+}
+.entry-del:hover { color: var(--berry); background: var(--surface-2); }
+.entry-del:focus-visible { outline: 2px solid var(--turmeric-b); outline-offset: 2px; }
+.empty-diary { color: var(--ink-soft); padding: 6px 2px; }
+
+/* ---------- diary: forms (add food / goals) ---------- */
+.panel {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  padding: 18px; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow);
+}
+.subtabs { display: flex; gap: 16px; border-bottom: 1px solid var(--line); }
+.subtab {
+  font: inherit; font-weight: 600; font-size: .88rem; cursor: pointer; border: none; background: none;
+  padding: 4px 2px 10px; color: var(--ink-faint); border-bottom: 2px solid transparent; margin-bottom: -1px;
+  transition: color .15s ease, border-color .15s ease;
+}
+.subtab[aria-selected="true"] { color: var(--ink); border-color: var(--turmeric-b); }
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field label {
+  font-family: var(--f-mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-faint);
+}
+.field input[type="text"], .field input[type="number"] {
+  font: inherit; color: inherit; background: var(--paper); border: 1px solid var(--line);
+  border-radius: 8px; padding: 10px 12px; width: 100%;
+}
+.field input:focus-visible { outline: 2px solid var(--turmeric-b); outline-offset: 1px; }
+.fieldgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; }
+.picklist { display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; }
+.pick-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; text-align: left;
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper);
+  color: inherit; font: inherit; cursor: pointer; transition: border-color .15s ease;
+}
+.pick-item:hover { border-color: var(--ink-faint); }
+.pick-item:focus-visible { outline: 2px solid var(--turmeric-b); outline-offset: 2px; }
+.pick-item .pn { font-weight: 600; letter-spacing: -.01em; }
+.pick-item .pm { font-family: var(--f-mono); font-size: .76rem; color: var(--ink-faint); flex: none; font-variant-numeric: tabular-nums; }
+.pick-empty { color: var(--ink-faint); font-size: .88rem; padding: 8px 2px; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
   .opt:hover, .btn:hover { transform: none; }
 }
+
 </style>
 
 <div class="app">
   <header class="rail">
-    <div class="rail-top">
+    <div class="tabbar" role="tablist">
+      <button class="tab" id="tabDecide" role="tab" aria-selected="true">Decide</button>
+      <button class="tab" id="tabDiary" role="tab" aria-selected="false">Diary</button>
+    </div>
+    <div class="rail-top" id="railTop">
       <span>What Should I Eat</span>
       <span id="stepLabel"><b>Start</b></span>
     </div>
@@ -221,6 +355,8 @@ h2 {
     <span class="hint" id="hint"></span>
   </footer>
 </div>
+
+<script id="app-state" type="application/json">{"goals":{"cal":2000,"prot":130,"carb":220,"fat":65},"log":{},"customFoods":[]}</script>
 
 <script>
 // Diet flags: v = vegetarian-friendly, vg = vegan-friendly,
@@ -293,6 +429,25 @@ const DISHES = [
   { n: "A donut and a coffee", b: "Not balanced. Still correct sometimes.", h: "Whatever came out of the fryer most recently. Ask them.", m: "qt", hu: "s", t: 5, mo: "sweet", c: 1, d: D(1,0,1,1,0,0) },
   { n: "Boba and a snack", b: "Half drink, half meal, fully a decision.", h: "Half sugar, less ice. Add a popcorn chicken or a bun on the side.", m: "qt", hu: "s", t: 10, mo: "sweet new", c: 1, d: D(1,0,1,0,0,0) }
 ];
+
+// Estimated nutrition per typical serving, same order as DISHES: [calories, protein g, carbs g, fat g].
+const NUTRITION = [
+  [560,18,55,30],[350,20,20,20],[430,16,55,16],[430,14,50,20],[480,20,40,26],[520,15,70,18],
+  [560,15,80,20],[620,22,75,24],[320,8,22,22],[420,16,35,24],[380,20,50,10],[480,14,70,14],
+  [560,38,55,18],[520,35,25,28],[480,32,40,20],[320,16,55,4],[460,16,65,14],[650,32,40,38],
+  [620,20,75,26],[480,14,60,20],[280,8,55,3],[520,16,60,24],[420,20,35,22],[600,18,75,24],
+  [540,20,70,18],[420,38,20,20],[560,18,65,24],[440,16,50,18],[280,10,50,6],[350,12,40,16],
+  [380,10,48,18],[380,12,55,14],[520,26,55,20],[430,14,60,16],[560,45,25,30],[450,22,45,18],
+  [680,28,78,28],[700,26,85,26],[820,38,85,34],[820,34,95,32],[450,28,60,8],[500,22,75,10],
+  [550,30,65,16],[680,40,15,50],[650,28,65,28],[780,40,55,42],[550,18,70,22],[480,22,55,18],
+  [560,32,45,26],[700,35,65,32],[650,26,70,28],[950,34,85,52],[750,26,65,42],[620,34,65,20],
+  [650,24,70,30],[720,38,60,34],[820,32,75,42],[560,20,75,18],[520,22,55,24],[340,6,40,18],
+  [430,8,55,18],[520,14,70,18]
+];
+DISHES.forEach((dish, i) => {
+  const [cal, prot, carb, fat] = NUTRITION[i];
+  dish.cal = cal; dish.prot = prot; dish.carb = carb; dish.fat = fat;
+});
 
 const QUESTIONS = [
   { id: "mode", q: "Where's this meal coming from?", sub: "Be honest about how much you actually want to move.",
@@ -398,6 +553,9 @@ const ticks = document.getElementById("ticks");
 const stepLabel = document.getElementById("stepLabel");
 const backBtn = document.getElementById("backBtn");
 const hint = document.getElementById("hint");
+const railTop = document.getElementById("railTop");
+const tabDecideBtn = document.getElementById("tabDecide");
+const tabDiaryBtn = document.getElementById("tabDiary");
 
 function drawRail() {
   ticks.innerHTML = QUESTIONS.map((_, i) => {
@@ -505,6 +663,7 @@ function renderResult(fresh) {
   const chips = [];
   chips.push('<span class="chip">~' + pick.t + " min</span>");
   chips.push('<span class="chip">' + "$".repeat(pick.c) + "</span>");
+  chips.push('<span class="chip">' + pick.cal + " cal</span>");
   const moodHit = pick.mo.split(" ").find(m => m === state.answers.mood) || pick.mo.split(" ")[0];
   chips.push('<span class="chip hot">' + esc(MOOD_LABEL[moodHit] || moodHit) + "</span>");
   if (pick.d.vg) chips.push('<span class="chip veg">Vegan</span>');
@@ -520,6 +679,7 @@ function renderResult(fresh) {
         '<p class="blurb">' + esc(pick.b) + "</p>" +
         '<div class="chips">' + chips.join("") + "</div>" +
         '<div class="how"><span class="tag">' + esc(verb) + "</span><span>" + esc(pick.h) + "</span></div>" +
+        '<div class="logbar" id="logbar"><button class="btn ghost" id="logToggle">Log this meal</button></div>' +
       "</div>" +
       (alts.length
         ? '<div class="alts"><span class="alt-hd">If not that</span>' +
@@ -541,6 +701,7 @@ function renderResult(fresh) {
   });
   document.getElementById("reroll").onclick = reroll;
   document.getElementById("again").onclick = () => { state.answers = { diet: [] }; renderIntro(); };
+  wireLogBar(pick);
 }
 
 function reroll() {
@@ -549,9 +710,441 @@ function reroll() {
   renderResult(false);
 }
 
+/* ================= Nutrition diary ================= */
+const GOALS_DEFAULT = { cal: 2000, prot: 130, carb: 220, fat: 65 };
+const MEALS = ["breakfast", "lunch", "dinner", "snack"];
+const MEAL_LABEL = { breakfast: "Breakfast", lunch: "Lunch", dinner: "Dinner", snack: "Snack" };
+const QTY_LABEL = { 0.5: "½", 1: "1", 1.5: "1½", 2: "2" };
+const STORE_KEY = "wse.diary.v1";
+
+let APP = { goals: { ...GOALS_DEFAULT }, log: {}, customFoods: [] };
+let activeTab = "decide";
+let diaryDate = todayYmd();
+let addFoodTab = "dish";
+let saveNote = "";
+let artifactAPI = null;
+let remoteWritable = true;
+let pristineHtml = null;
+let saveTimer = null;
+let saveInFlight = false;
+let entryCounter = 1;
+
+function pad2(n) { return String(n).padStart(2, "0"); }
+function ymd(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+function todayYmd() { return ymd(new Date()); }
+function addDays(dateStr, n) {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  const dt = new Date(y, m - 1, d);
+  dt.setDate(dt.getDate() + n);
+  return ymd(dt);
+}
+function prettyDate(dateStr) {
+  if (dateStr === todayYmd()) return "Today";
+  if (dateStr === addDays(todayYmd(), -1)) return "Yesterday";
+  const [y, m, d] = dateStr.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+}
+function guessMeal() {
+  const h = new Date().getHours();
+  if (h < 11) return "breakfast";
+  if (h < 16) return "lunch";
+  if (h < 21) return "dinner";
+  return "snack";
+}
+function previewLine(dish, qty) {
+  return Math.round(dish.cal * qty) + " cal · " + Math.round(dish.prot * qty) + "g protein · " +
+         Math.round(dish.carb * qty) + "g carbs · " + Math.round(dish.fat * qty) + "g fat";
+}
+
+function entriesFor(dateStr) { return APP.log[dateStr] || []; }
+function totalsFor(dateStr) {
+  return entriesFor(dateStr).reduce((t, e) => {
+    t.cal += e.cal; t.prot += e.prot; t.carb += e.carb; t.fat += e.fat;
+    return t;
+  }, { cal: 0, prot: 0, carb: 0, fat: 0 });
+}
+function addEntry(dateStr, entry) {
+  if (!APP.log[dateStr]) APP.log[dateStr] = [];
+  entry.id = dateStr + "-" + (entryCounter++) + "-" + Math.random().toString(36).slice(2, 7);
+  APP.log[dateStr].push(entry);
+  scheduleSave();
+}
+function removeEntry(dateStr, id) {
+  const list = entriesFor(dateStr).filter(e => e.id !== id);
+  if (list.length) APP.log[dateStr] = list; else delete APP.log[dateStr];
+  scheduleSave();
+}
+function rememberCustomFood(food) {
+  APP.customFoods = [food, ...APP.customFoods.filter(f => f.name.toLowerCase() !== food.name.toLowerCase())].slice(0, 12);
+}
+
+/* ---------- persistence: localStorage always, the `artifact` capability when it's granted ---------- */
+function loadLocal() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+function saveLocal() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(APP)); } catch (e) { /* private window, quota, etc. */ }
+}
+function readEmbedded() {
+  try {
+    const el = document.getElementById("app-state");
+    return el ? JSON.parse(el.textContent) : null;
+  } catch (e) { return null; }
+}
+function richness(d) {
+  if (!d) return -1;
+  return Object.values(d.log || {}).reduce((n, list) => n + list.length, 0);
+}
+function normalizeApp(d) {
+  return { goals: { ...GOALS_DEFAULT, ...(d && d.goals) }, log: (d && d.log) || {}, customFoods: (d && d.customFoods) || [] };
+}
+function loadAppSync() {
+  const embedded = readEmbedded();
+  const local = loadLocal();
+  APP = normalizeApp(richness(local) > richness(embedded) ? local : embedded);
+  saveLocal();
+}
+async function initRemote() {
+  try {
+    if (window.claude && typeof window.claude.use === "function") {
+      artifactAPI = await window.claude.use("artifact");
+    }
+  } catch (e) { artifactAPI = null; }
+  if (artifactAPI) {
+    try {
+      const res = await fetch(location.href, { cache: "no-store" });
+      pristineHtml = await res.text();
+    } catch (e) { pristineHtml = null; }
+    if (!pristineHtml) remoteWritable = false;
+  } else {
+    remoteWritable = false;
+  }
+}
+function scheduleSave() {
+  saveLocal();
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(doRemoteSave, 900);
+}
+async function doRemoteSave() {
+  if (!artifactAPI || !remoteWritable || !pristineHtml || saveInFlight) return;
+  saveInFlight = true;
+  try {
+    const json = JSON.stringify(APP).replace(/</g, "\\u003c");
+    const html = pristineHtml.replace(
+      /(<script id="app-state" type="application\/json">)[\s\S]*?(<\/script>)/,
+      "$1" + json + "$2"
+    );
+    await artifactAPI.publish(html);
+    // success reloads this view to the just-published version — nothing else to do.
+  } catch (err) {
+    const code = err && err.code;
+    if (code === "not_writer" || code === "not_granted" || code === "not_declared" ||
+        code === "capability_disabled" || code === "capability_removed") {
+      remoteWritable = false;
+      saveNote = "Saved to this browser only";
+      if (activeTab === "diary") renderDiary();
+    }
+    // "conflict": the view is already reloading to the winner. Anything else
+    // (rate_limited / upstream_error / too_large / invalid_content / transform_error)
+    // is transient or best-effort — the local copy is never lost either way.
+  } finally {
+    saveInFlight = false;
+  }
+}
+
+/* ---------- tabs ---------- */
+function switchTab(tab) {
+  activeTab = tab;
+  tabDecideBtn.setAttribute("aria-selected", tab === "decide" ? "true" : "false");
+  tabDiaryBtn.setAttribute("aria-selected", tab === "diary" ? "true" : "false");
+  if (tab === "decide") {
+    railTop.hidden = false;
+    renderCurrentDecideScreen();
+  } else {
+    railTop.hidden = true;
+    ticks.innerHTML = "";
+    stepLabel.innerHTML = "";
+    backBtn.hidden = true;
+    hint.textContent = "";
+    renderDiary();
+  }
+}
+function renderCurrentDecideScreen() {
+  if (state.step < 0) renderIntro();
+  else if (state.step < QUESTIONS.length) renderQuestion(state.step);
+  else renderResult(false);
+}
+
+/* ---------- diary UI ---------- */
+function meter(label, val, goal, cls, big) {
+  const pct = goal > 0 ? Math.min(100, Math.round((val / goal) * 100)) : 0;
+  const over = val > goal;
+  const overNote = over
+    ? " <small>+" + Math.round(val - goal) + " over</small>"
+    : " <small>/ " + Math.round(goal) + "</small>";
+  return (
+    '<div class="meter' + (big ? " big" : "") + '">' +
+      '<div class="meter-head"><span class="meter-label">' + esc(label) + '</span>' +
+      '<span class="meter-val' + (over ? " over" : "") + '">' + Math.round(val).toLocaleString() + overNote + "</span></div>" +
+      '<div class="meter-track"><div class="meter-fill ' + cls + (over ? " over" : "") + '" style="width:' + pct + '%"></div></div>' +
+    "</div>"
+  );
+}
+
+function renderDiary() {
+  const t = totalsFor(diaryDate);
+  const g = APP.goals;
+  const entries = entriesFor(diaryDate);
+  const grouped = MEALS.map(m => ({ meal: m, items: entries.filter(e => e.meal === m) })).filter(x => x.items.length);
+  const isToday = diaryDate >= todayYmd();
+
+  stage.innerHTML =
+    '<div class="screen diary">' +
+      '<div class="datebar">' +
+        '<button class="daynav" id="prevDay" aria-label="Previous day">&larr;</button>' +
+        '<span class="dateLabel">' + esc(prettyDate(diaryDate)) + "</span>" +
+        '<button class="daynav" id="nextDay" aria-label="Next day"' + (isToday ? " disabled" : "") + ">&rarr;</button>" +
+      "</div>" +
+      (saveNote ? '<span class="save-note">' + esc(saveNote) + "</span>" : "") +
+      '<div class="summary">' +
+        meter("Calories", t.cal, g.cal, "cal", true) +
+        '<div class="meters-row">' +
+          meter("Protein", t.prot, g.prot, "prot") +
+          meter("Carbs", t.carb, g.carb, "carb") +
+          meter("Fat", t.fat, g.fat, "fat") +
+        "</div>" +
+      "</div>" +
+      '<div class="entries">' +
+        (grouped.length
+          ? grouped.map(gr =>
+              '<div class="meal-group"><span class="meal-hd">' + esc(MEAL_LABEL[gr.meal]) + "</span>" +
+              gr.items.map(e =>
+                '<div class="entry"><span class="entry-name">' + esc(e.name) +
+                  (e.qty && e.qty !== 1 ? " <small>" + (QTY_LABEL[e.qty] || e.qty) + "×</small>" : "") + "</span>" +
+                  '<span class="entry-cal">' + Math.round(e.cal) + " cal</span>" +
+                  '<button class="entry-del" data-id="' + esc(e.id) + '" aria-label="Remove ' + esc(e.name) + '">&times;</button>' +
+                "</div>"
+              ).join("") +
+              "</div>"
+            ).join("")
+          : '<p class="empty-diary">Nothing logged for this day yet.</p>') +
+      "</div>" +
+      '<div class="row">' +
+        '<button class="btn" id="addFoodBtn">Add food</button>' +
+        '<button class="btn ghost" id="goalsBtn">Edit goals</button>' +
+      "</div>" +
+    "</div>";
+
+  document.getElementById("prevDay").onclick = () => { diaryDate = addDays(diaryDate, -1); renderDiary(); };
+  const nextBtn = document.getElementById("nextDay");
+  if (!nextBtn.disabled) nextBtn.onclick = () => { diaryDate = addDays(diaryDate, 1); renderDiary(); };
+  stage.querySelectorAll(".entry-del").forEach(btn => {
+    btn.onclick = () => { removeEntry(diaryDate, btn.dataset.id); renderDiary(); };
+  });
+  document.getElementById("addFoodBtn").onclick = renderAddFood;
+  document.getElementById("goalsBtn").onclick = renderGoals;
+}
+
+function renderGoals() {
+  const g = APP.goals;
+  stage.innerHTML =
+    '<div class="screen">' +
+      '<span class="eyebrow">Daily goals</span>' +
+      "<h2>What are you aiming for?</h2>" +
+      '<div class="panel">' +
+        '<div class="fieldgrid">' +
+          '<div class="field"><label for="gCal">Calories</label><input type="number" id="gCal" min="0" step="10" value="' + g.cal + '"></div>' +
+          '<div class="field"><label for="gProt">Protein (g)</label><input type="number" id="gProt" min="0" step="1" value="' + g.prot + '"></div>' +
+          '<div class="field"><label for="gCarb">Carbs (g)</label><input type="number" id="gCarb" min="0" step="1" value="' + g.carb + '"></div>' +
+          '<div class="field"><label for="gFat">Fat (g)</label><input type="number" id="gFat" min="0" step="1" value="' + g.fat + '"></div>' +
+        "</div>" +
+        '<div class="row"><button class="btn" id="saveGoals">Save goals</button><button class="btn ghost link" id="cancelGoals">Cancel</button></div>' +
+      "</div>" +
+    "</div>";
+  document.getElementById("saveGoals").onclick = () => {
+    const num = (id, fallback) => { const v = parseFloat(document.getElementById(id).value); return isFinite(v) && v >= 0 ? v : fallback; };
+    APP.goals = { cal: num("gCal", g.cal), prot: num("gProt", g.prot), carb: num("gCarb", g.carb), fat: num("gFat", g.fat) };
+    scheduleSave();
+    renderDiary();
+  };
+  document.getElementById("cancelGoals").onclick = renderDiary;
+}
+
+function renderAddFood() {
+  stage.innerHTML =
+    '<div class="screen">' +
+      '<span class="eyebrow">Add to ' + esc(prettyDate(diaryDate) === "Today" ? "today" : "that day") + "</span>" +
+      "<h2>What are you eating?</h2>" +
+      '<div class="panel">' +
+        '<div class="subtabs" role="tablist">' +
+          '<button class="subtab" id="subDish" role="tab" aria-selected="' + (addFoodTab === "dish") + '">From a dish</button>' +
+          '<button class="subtab" id="subCustom" role="tab" aria-selected="' + (addFoodTab === "custom") + '">Custom food</button>' +
+        "</div>" +
+        '<div id="subPanel"></div>' +
+      "</div>" +
+      '<div class="row"><button class="btn ghost link" id="cancelAdd">Cancel</button></div>' +
+    "</div>";
+  document.getElementById("subDish").onclick = () => { addFoodTab = "dish"; renderAddFood(); };
+  document.getElementById("subCustom").onclick = () => { addFoodTab = "custom"; renderAddFood(); };
+  document.getElementById("cancelAdd").onclick = renderDiary;
+  if (addFoodTab === "dish") renderDishPicker(); else renderCustomForm();
+}
+
+function renderDishPicker() {
+  const panel = document.getElementById("subPanel");
+  panel.innerHTML =
+    '<div class="field"><label for="dishSearch">Search</label><input type="text" id="dishSearch" placeholder="Start typing a dish name…" autocomplete="off"></div>' +
+    '<div class="picklist" id="pickResults"></div>';
+  const input = document.getElementById("dishSearch");
+  const results = document.getElementById("pickResults");
+  function draw(q) {
+    const query = q.trim().toLowerCase();
+    const matches = (query ? DISHES.filter(d => d.n.toLowerCase().includes(query)) : DISHES).slice(0, 8);
+    results.innerHTML = matches.length
+      ? matches.map(d =>
+          '<button class="pick-item" data-n="' + esc(d.n) + '"><span class="pn">' + esc(d.n) +
+          '</span><span class="pm">' + d.cal + " cal</span></button>"
+        ).join("")
+      : '<p class="pick-empty">No dishes match that.</p>';
+    results.querySelectorAll(".pick-item").forEach(btn => {
+      btn.onclick = () => renderLogForm(DISHES.find(d => d.n === btn.dataset.n));
+    });
+  }
+  draw("");
+  input.oninput = () => draw(input.value);
+  input.focus();
+}
+
+function renderLogForm(dish) {
+  const panel = document.getElementById("subPanel");
+  let qty = 1, meal = guessMeal();
+  panel.innerHTML =
+    '<div class="logform" style="border-top:none;padding-top:0">' +
+      '<div class="lf-row"><span class="lf-label">' + esc(dish.n) + "</span></div>" +
+      '<div class="lf-row"><span class="lf-label">Serving</span><div class="seg" id="servingSeg">' +
+        [0.5, 1, 1.5, 2].map(v => '<button data-v="' + v + '" class="' + (v === 1 ? "active" : "") + '">' + QTY_LABEL[v] + "×</button>").join("") +
+      "</div></div>" +
+      '<div class="lf-row"><span class="lf-label">Meal</span><div class="seg" id="mealSeg">' +
+        MEALS.map(m => '<button data-v="' + m + '" class="' + (m === meal ? "active" : "") + '">' + MEAL_LABEL[m] + "</button>").join("") +
+      "</div></div>" +
+      '<div class="lf-preview" id="lfPreview">' + previewLine(dish, 1) + "</div>" +
+      '<div class="row"><button class="btn" id="lfConfirm">Add to diary</button><button class="btn ghost link" id="lfBack">&larr; Back to search</button></div>' +
+    "</div>";
+  const segS = document.getElementById("servingSeg");
+  const segM = document.getElementById("mealSeg");
+  segS.querySelectorAll("button").forEach(b => b.onclick = () => {
+    qty = Number(b.dataset.v);
+    segS.querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
+    document.getElementById("lfPreview").textContent = previewLine(dish, qty);
+  });
+  segM.querySelectorAll("button").forEach(b => b.onclick = () => {
+    meal = b.dataset.v;
+    segM.querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
+  });
+  document.getElementById("lfConfirm").onclick = () => {
+    addEntry(diaryDate, { name: dish.n, qty, meal, cal: dish.cal * qty, prot: dish.prot * qty, carb: dish.carb * qty, fat: dish.fat * qty });
+    renderDiary();
+  };
+  document.getElementById("lfBack").onclick = renderDishPicker;
+}
+
+function renderCustomForm() {
+  const panel = document.getElementById("subPanel");
+  const chips = APP.customFoods.slice(0, 6);
+  let cfMeal = guessMeal();
+  panel.innerHTML =
+    (chips.length
+      ? '<div class="field"><label>Logged before</label><div class="picklist">' +
+        chips.map(f => '<button class="pick-item" data-n="' + esc(f.name) + '"><span class="pn">' + esc(f.name) +
+          '</span><span class="pm">' + Math.round(f.cal) + " cal</span></button>").join("") +
+        "</div></div>"
+      : "") +
+    '<div class="field"><label for="cfName">Food</label><input type="text" id="cfName" placeholder="e.g. Protein shake"></div>' +
+    '<div class="fieldgrid">' +
+      '<div class="field"><label for="cfCal">Calories</label><input type="number" id="cfCal" min="0" step="1"></div>' +
+      '<div class="field"><label for="cfProt">Protein (g)</label><input type="number" id="cfProt" min="0" step="1"></div>' +
+      '<div class="field"><label for="cfCarb">Carbs (g)</label><input type="number" id="cfCarb" min="0" step="1"></div>' +
+      '<div class="field"><label for="cfFat">Fat (g)</label><input type="number" id="cfFat" min="0" step="1"></div>' +
+    "</div>" +
+    '<div class="lf-row"><span class="lf-label">Meal</span><div class="seg" id="cfMealSeg">' +
+      MEALS.map(m => '<button data-v="' + m + '" class="' + (m === cfMeal ? "active" : "") + '">' + MEAL_LABEL[m] + "</button>").join("") +
+    "</div></div>" +
+    '<p class="pick-empty" id="cfError" hidden>A name and a calorie count are both needed.</p>' +
+    '<div class="row"><button class="btn" id="cfConfirm">Add to diary</button></div>';
+
+  panel.querySelectorAll(".pick-item").forEach(btn => {
+    btn.onclick = () => {
+      const f = chips.find(x => x.name === btn.dataset.n);
+      document.getElementById("cfName").value = f.name;
+      document.getElementById("cfCal").value = f.cal;
+      document.getElementById("cfProt").value = f.prot;
+      document.getElementById("cfCarb").value = f.carb;
+      document.getElementById("cfFat").value = f.fat;
+    };
+  });
+  const cfSeg = document.getElementById("cfMealSeg");
+  cfSeg.querySelectorAll("button").forEach(b => b.onclick = () => {
+    cfMeal = b.dataset.v;
+    cfSeg.querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
+  });
+  document.getElementById("cfConfirm").onclick = () => {
+    const name = document.getElementById("cfName").value.trim();
+    const cal = parseFloat(document.getElementById("cfCal").value);
+    if (!name || !isFinite(cal) || cal < 0) {
+      document.getElementById("cfError").hidden = false;
+      document.getElementById(name ? "cfCal" : "cfName").focus();
+      return;
+    }
+    const num = id => { const v = parseFloat(document.getElementById(id).value); return isFinite(v) && v >= 0 ? v : 0; };
+    const food = { name, cal, prot: num("cfProt"), carb: num("cfCarb"), fat: num("cfFat") };
+    rememberCustomFood(food);
+    addEntry(diaryDate, { ...food, qty: 1, meal: cfMeal });
+    renderDiary();
+  };
+}
+
+function wireLogBar(pick) {
+  document.getElementById("logToggle").onclick = () => {
+    const bar = document.getElementById("logbar");
+    let qty = 1, meal = guessMeal();
+    bar.innerHTML =
+      '<div class="logform">' +
+        '<div class="lf-row"><span class="lf-label">Serving</span><div class="seg" id="tSeg">' +
+          [0.5, 1, 1.5, 2].map(v => '<button data-v="' + v + '" class="' + (v === 1 ? "active" : "") + '">' + QTY_LABEL[v] + "×</button>").join("") +
+        "</div></div>" +
+        '<div class="lf-row"><span class="lf-label">Meal</span><div class="seg" id="tMealSeg">' +
+          MEALS.map(m => '<button data-v="' + m + '" class="' + (m === meal ? "active" : "") + '">' + MEAL_LABEL[m] + "</button>").join("") +
+        "</div></div>" +
+        '<div class="lf-preview" id="tPreview">' + previewLine(pick, 1) + "</div>" +
+        '<button class="btn" id="tConfirm">Add to today’s diary</button>' +
+      "</div>";
+    const segS = document.getElementById("tSeg");
+    const segM = document.getElementById("tMealSeg");
+    segS.querySelectorAll("button").forEach(b => b.onclick = () => {
+      qty = Number(b.dataset.v);
+      segS.querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
+      document.getElementById("tPreview").textContent = previewLine(pick, qty);
+    });
+    segM.querySelectorAll("button").forEach(b => b.onclick = () => {
+      meal = b.dataset.v;
+      segM.querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
+    });
+    document.getElementById("tConfirm").onclick = () => {
+      addEntry(todayYmd(), { name: pick.n, qty, meal, cal: pick.cal * qty, prot: pick.prot * qty, carb: pick.carb * qty, fat: pick.fat * qty });
+      bar.innerHTML = '<span class="toast">&check; Logged to today’s diary</span>';
+    };
+  };
+}
+
 /* ---------- keyboard ---------- */
 document.addEventListener("keydown", e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const tag = (e.target && e.target.tagName) || "";
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+  if (activeTab !== "decide") return;
   const onResult = state.step === QUESTIONS.length;
   if (onResult && (e.key === "r" || e.key === "R")) { e.preventDefault(); reroll(); return; }
   if (e.key === "Backspace" && state.step > 0 && !onResult) { e.preventDefault(); renderQuestion(state.step - 1); return; }
@@ -567,5 +1160,10 @@ backBtn.onclick = () => {
   else renderIntro();
 };
 
+tabDecideBtn.onclick = () => switchTab("decide");
+tabDiaryBtn.onclick = () => switchTab("diary");
+
+loadAppSync();
 renderIntro();
+initRemote();
 </script>
